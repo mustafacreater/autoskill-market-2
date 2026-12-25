@@ -10,6 +10,7 @@ import {
 } from './pages/dashboards';
 import { DashboardSectionPage } from './pages/DashboardSectionPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { RouteErrorPage } from './pages/RouteErrorPage';
 
 const customerSection = (section: string) => (
   <DashboardSectionPage role="customer" section={section} />
@@ -18,6 +19,7 @@ const customerSection = (section: string) => (
 export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
+    errorElement: <RouteErrorPage />,
     children: [
       { path: '/', element: <HomePage /> },
       { path: 'coming-soon', element: <ComingSoonPage /> },
