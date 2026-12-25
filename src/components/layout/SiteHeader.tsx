@@ -1,0 +1,37 @@
+import { Link } from 'react-router-dom';
+import { ArrowRight } from 'lucide-react';
+import { Logo } from '../ui/Logo';
+
+const dashboardLinks = [
+  { to: '/dashboard/customer', label: 'Customer' },
+  { to: '/dashboard/technician', label: 'Technician' },
+  { to: '/dashboard/admin', label: 'Admin' },
+];
+
+export function SiteHeader() {
+  return (
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950/90 backdrop-blur">
+      <div className="mx-auto flex h-16 max-w-7.5xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+        <Logo />
+        <nav aria-label="Dashboards" className="hidden items-center gap-1 md:flex">
+          {dashboardLinks.map((link) => (
+            <Link
+              key={link.to}
+              to={link.to}
+              className="rounded-lg px-3 py-2 text-sm font-medium text-navy-100 transition-colors hover:bg-white/5 hover:text-white"
+            >
+              {link.label}
+            </Link>
+          ))}
+        </nav>
+        <Link
+          to="/coming-soon"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-electric-500 px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-electric-900/40 transition-colors hover:bg-electric-600 sm:px-4 sm:py-2.5"
+        >
+          Get started
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </div>
+    </header>
+  );
+}

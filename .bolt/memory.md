@@ -3,31 +3,35 @@
 ## Product intent & audience
 
 - **AutoSkill Market 2.0** — mobile-first automotive services marketplace.
-- README-documented stack: React + TypeScript + Tailwind CSS + Vite + Supabase (Supabase not yet connected; user must approve before any connection/modification).
+- Audiences/roles: customers, technicians, admins (role-based dashboards now scaffolded).
+- Stack: Vite + React + TypeScript + Tailwind CSS + React Router + Lucide React icons. Supabase intended but not connected (user approval required before any connection/modification).
 
 ## Brand personality & voice
 
-- Not yet defined.
+- Professional tone established implicitly via dark navy/electric-blue design system; copy voice not yet explicitly defined.
 
 ## Visual design & UX direction
 
-- Mobile-first responsive experience expected (per project description).
-- No visual identity (colors, typography, branding) established yet.
+- Dark navy background, white text, electric-blue accent; success/warning/error color ramps defined in Tailwind theme.
+- Inter font; subtle fade-in animations; mobile-first responsive layout.
+- Dashboard shells use role-specific side navigation (Overview, Bookings/Jobs/Users, Profile, Settings); public site has sticky header + footer.
+- Shared component library: buttons, badges, cards, spinners, and dedicated loading / empty / error states, plus a 404 page.
+- Placeholders are honestly labeled "under construction" — never fake content.
 
 ## Decisions, constraints & rationale
 
-- Repository is currently a blank slate: no `package.json`, no source code; only `.gitignore`, `README.md`, and an empty placeholder `package-lock.json`.
-- Explicit user constraints:
-  - No demo/mock data.
-  - No connecting to or modifying Supabase.
-  - Do not overwrite configuration files.
-  - No changes without explicit user approval (approval-gated workflow).
-- Preserve: `.gitignore` (standard Bolt ignores) and `README.md` (documents goals and stack). `package-lock.json` will be replaced by a real install.
-- Agreed next step (pending approval): scaffold Vite + React + TypeScript with Tailwind and a clean folder structure.
+- Frontend foundation scaffolded and approved: clean folder structure, Tailwind design system, reusable components, React Router with `/dashboard/customer`, `/dashboard/technician`, `/dashboard/admin` routes; production build (incl. type-check) passes.
+- Standing user constraints:
+  - No demo/mock/fictional data; no fake functionality.
+  - No connecting to or modifying Supabase; no Bolt Database; no database table creation.
+  - Do not overwrite configuration files; preserve `README.md` and `.gitignore`.
+  - Never expose secrets or create a public `.env` file; authentication credentials belong only in secure storage.
+  - All changes require explicit user approval (approval-gated workflow).
+- Scope boundary: only frontend foundation built; marketplace/booking functionality explicitly deferred until user requests it.
 
 ## Open questions & assumptions
 
-- Assumed stack (React + TS + Tailwind + Vite + Supabase) is confirmed via README but not yet user-validated for details.
-- No auth, data model, or Supabase schema defined yet.
-- Brand voice, color palette, and design system are undecided.
-- Scope of "AutoSkill Market 2.0" features (listings, booking, providers, payments?) not yet specified.
+- Auth approach, data model, and Supabase schema undefined (and off-limits until approved).
+- Full marketplace feature scope (listings, booking, payments, etc.) not yet specified.
+- Brand voice/copy guidelines not yet formalized beyond visual palette.
+- Next step candidate: build the first real page/screen once user directs.

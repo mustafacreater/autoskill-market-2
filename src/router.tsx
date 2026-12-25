@@ -1,0 +1,64 @@
+import { createBrowserRouter, Navigate } from 'react-router-dom';
+import { PublicLayout } from './layouts/PublicLayout';
+import { DashboardLayout } from './layouts/DashboardLayout';
+import { HomePage } from './pages/HomePage';
+import { ComingSoonPage } from './pages/ComingSoonPage';
+import {
+  AdminDashboardPage,
+  CustomerDashboardPage,
+  TechnicianDashboardPage,
+} from './pages/dashboards';
+import { DashboardSectionPage } from './pages/DashboardSectionPage';
+import { NotFoundPage } from './pages/NotFoundPage';
+
+const customerSection = (section: string) => (
+  <DashboardSectionPage role="customer" section={section} />
+);
+
+export const router = createBrowserRouter([
+  {
+    element: <PublicLayout />,
+    children: [
+      { path: '/', element: <HomePage /> },
+      { path: 'coming-soon', element: <ComingSoonPage /> },
+      { path: 'dashboard', element: <Navigate to="/dashboard/customer" replace /> },
+      {
+        path: 'dashboard/customer',
+        element: <DashboardLayout role="customer" />,
+        children: [
+          { index: true, element: <CustomerDashboardPage /> },
+          { path: 'bookings', element: customerSection('Bookings') },
+          { path: 'profile', element: customerSection('Profile') },
+          { path: 'settings', element: customerSection('Settings') },
+        ],
+      },
+      {
+        path: 'dashboard/technician',
+        element: <DashboardLayout role="technician" />,
+        children: [
+          { index: true, element: <TechnicianDashboardPage /> },
+          { path: 'jobs', element: <DashboardSectionPage role="technician" section="Jobs" /> },
+          {
+            path: 'profile',
+            element: <DashboardSectionPage role="technician" section="Profile" />,
+          },
+          {
+            path: 'settings',
+            element: <DashboardSectionPage role="technician" section="Settings" />,
+          },
+        ],
+      },
+      {
+        path: 'dashboard/admin',
+        element: <DashboardLayout role="admin" />,
+        children: [
+          { index: true, element: <AdminDashboardPage /> },
+          { path: 'users', element: <DashboardSectionPage role="admin" section="Users" /> },
+          { path: 'reports', element: <DashboardSectionPage role="admin" section="Reports" /> },
+          { path: 'settings', element: <DashboardSectionPage role="admin" section="Settings" /> },
+        ],
+      },
+      { path: '*', element: <NotFoundPage /> },
+    ],
+  },
+]);
