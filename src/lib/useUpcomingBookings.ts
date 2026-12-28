@@ -17,7 +17,7 @@ export function useUpcomingBookings(session: Session | null, sessionLoading: boo
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const load = useCallback(() => {
-    if (!session) {
+    if (!session || !supabase) {
       setBookings([]);
       setStatus('ready');
       return;

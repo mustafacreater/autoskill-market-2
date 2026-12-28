@@ -9,6 +9,12 @@ export function useSession(): { session: Session | null; loading: boolean } {
   useEffect(() => {
     let mounted = true;
 
+    if (!supabase) {
+      setSession(null);
+      setLoading(false);
+      return;
+    }
+
     supabase.auth.getSession().then(({ data }) => {
       if (mounted) {
         setSession(data.session);

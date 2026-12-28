@@ -19,6 +19,10 @@ export function useFeaturedTechnicians(limit = 6) {
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const load = useCallback(() => {
+    if (!supabase) {
+      setStatus('error');
+      return;
+    }
     setStatus('loading');
     supabase
       .from('technicians')
