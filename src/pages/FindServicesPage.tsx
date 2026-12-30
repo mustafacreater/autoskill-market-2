@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Search, CarFront, House, HardHat, Factory, Sparkles, MonitorCog, Truck } from 'lucide-react';
@@ -21,6 +21,7 @@ export function FindServicesPage() {
   const [params, setParams] = useSearchParams();
   const initialQuery = params.get('q') ?? '';
   const [query, setQuery] = useState(initialQuery);
+  useEffect(() => setQuery(params.get('q') ?? ''), [params]);
   const selected = params.get('category');
   const filtered = useMemo(() => {
     const term = query.trim().toLocaleLowerCase();
