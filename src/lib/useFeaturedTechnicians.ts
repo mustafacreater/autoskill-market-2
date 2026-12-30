@@ -16,11 +16,11 @@ export interface Technician {
 
 export function useFeaturedTechnicians(limit = 6) {
   const [technicians, setTechnicians] = useState<Technician[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'unconfigured'>('loading');
 
   const load = useCallback(() => {
     if (!supabase) {
-      setStatus('error');
+      setStatus('unconfigured');
       return;
     }
     setStatus('loading');
