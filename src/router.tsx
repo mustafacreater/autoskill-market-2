@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { HomePage } from './pages/HomePage';
+import { FindServicesPage } from './pages/FindServicesPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import {
   AdminDashboardPage,
@@ -22,6 +23,7 @@ export const router = createBrowserRouter([
     errorElement: <RouteErrorPage />,
     children: [
       { path: '/', element: <HomePage /> },
+      { path: 'find', element: <FindServicesPage /> },
       { path: 'coming-soon', element: <ComingSoonPage /> },
       { path: 'dashboard', element: <Navigate to="/dashboard/customer" replace /> },
       {
