@@ -81,6 +81,13 @@ const en = {
   categoryMechanicDescription: 'Servicing, diagnostics and repairs',
   categoryHybridEvDescription: 'High-voltage systems and EV care',
   categoryWeldingDescription: 'Chassis work and custom fabrication',
+  findTitle: 'Find a service',
+  findSubtitle: 'Explore service categories and search for the work you need.',
+  findPlaceholder: 'Search services or categories…',
+  findAllCategories: 'All categories',
+  findEmptyTitle: 'No matching categories found',
+  findEmptyDescription: 'Try a different search term or browse all service categories.',
+  findDirectoryNote: 'Professional listings will appear when the marketplace directory is connected. We never display sample profiles.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -163,6 +170,13 @@ const ar: Record<TranslationKey, string> = {
   categoryMechanicDescription: 'الصيانة والتشخيص والإصلاح',
   categoryHybridEvDescription: 'أنظمة الجهد العالي والعناية بالسيارات الكهربائية',
   categoryWeldingDescription: 'أعمال الهيكل والتصنيع المخصص',
+  findTitle: 'ابحث عن خدمة',
+  findSubtitle: 'استكشف فئات الخدمات وابحث عن العمل الذي تحتاجه.',
+  findPlaceholder: 'ابحث عن خدمة أو فئة…',
+  findAllCategories: 'جميع الفئات',
+  findEmptyTitle: 'لم يتم العثور على فئات مطابقة',
+  findEmptyDescription: 'جرّب كلمة بحث أخرى أو تصفح جميع فئات الخدمات.',
+  findDirectoryNote: 'ستظهر قوائم مقدمي الخدمات بعد ربط دليل المنصة. لا نعرض ملفات تجريبية أو وهمية.',
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = { en, ar };
