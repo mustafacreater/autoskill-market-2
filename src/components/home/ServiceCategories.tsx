@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight, CarFront, Car, Zap, Wrench, BatteryCharging, Flame } from 'lucide-react';
+import { ArrowRight, CarFront, House, HardHat, Factory, Sparkles, MonitorCog, Truck } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 import type { TranslationKey } from '../../lib/i18n';
 
@@ -10,12 +10,13 @@ interface ServiceCategory {
 }
 
 const categories: ServiceCategory[] = [
-  { key: 'categoryAutoBody', descriptionKey: 'categoryAutoBodyDescription', icon: CarFront },
-  { key: 'categoryPainting', descriptionKey: 'categoryPaintingDescription', icon: Car },
-  { key: 'categoryElectrician', descriptionKey: 'categoryElectricianDescription', icon: Zap },
-  { key: 'categoryMechanic', descriptionKey: 'categoryMechanicDescription', icon: Wrench },
-  { key: 'categoryHybridEv', descriptionKey: 'categoryHybridEvDescription', icon: BatteryCharging },
-  { key: 'categoryWelding', descriptionKey: 'categoryWeldingDescription', icon: Flame },
+  { key: 'categoryAutomotive', descriptionKey: 'categoryAutomotiveDescription', icon: CarFront },
+  { key: 'categoryHome', descriptionKey: 'categoryHomeDescription', icon: House },
+  { key: 'categoryConstruction', descriptionKey: 'categoryConstructionDescription', icon: HardHat },
+  { key: 'categoryIndustrial', descriptionKey: 'categoryIndustrialDescription', icon: Factory },
+  { key: 'categoryCleaning', descriptionKey: 'categoryCleaningDescription', icon: Sparkles },
+  { key: 'categoryIT', descriptionKey: 'categoryITDescription', icon: MonitorCog },
+  { key: 'categoryTransport', descriptionKey: 'categoryTransportDescription', icon: Truck },
 ];
 
 export function ServiceCategories() {
