@@ -10,7 +10,7 @@ export function HeroSearch() {
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const query = new FormData(event.currentTarget).get('service');
-    navigate('/coming-soon', query ? { state: { serviceQuery: String(query) } } : undefined);
+    navigate(query ? `/find?q=${encodeURIComponent(String(query))}` : '/find');
   };
 
   return (
