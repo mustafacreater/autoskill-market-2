@@ -1,4 +1,5 @@
 import { AlertTriangle, RotateCcw } from 'lucide-react';
+import { useLanguage } from '../../lib/i18n';
 
 interface ErrorStateProps {
   title?: string;
@@ -11,8 +12,11 @@ export function ErrorState({
   message = 'An unexpected error occurred. Please try again.',
   onRetry,
 }: ErrorStateProps) {
+  const { t, dir } = useLanguage();
+
   return (
     <div
+      dir={dir}
       role="alert"
       className="flex flex-col items-center justify-center rounded-xl border border-error-500/30 bg-error-500/5 px-6 py-14 text-center"
     >
@@ -28,7 +32,7 @@ export function ErrorState({
           className="mt-5 inline-flex items-center gap-2 rounded-lg bg-white/5 px-4 py-2 text-sm font-semibold text-slate-100 ring-1 ring-inset ring-white/15 transition-colors hover:bg-white/10"
         >
           <RotateCcw className="h-4 w-4" aria-hidden />
-          Try again
+          {t('retry')}
         </button>
       )}
     </div>
