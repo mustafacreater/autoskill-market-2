@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowRight, Search, CarFront, House, HardHat, Factory, Sparkles, MonitorCog, Truck } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
@@ -30,7 +31,7 @@ export function FindServicesPage() {
     });
   }, [query, selected, t]);
 
-  const submit = (event: React.FormEvent<HTMLFormElement>) => {
+  const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const next = new URLSearchParams(params);
     if (query.trim()) next.set('q', query.trim()); else next.delete('q');
