@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { Logo } from '../ui/Logo';
+import { useLanguage } from '../../lib/i18n';
 
 const sections = [
   {
@@ -17,6 +18,8 @@ const sections = [
 ];
 
 export function SiteFooter() {
+  const { t } = useLanguage();
+
   return (
     <footer className="border-t border-white/10 bg-navy-950">
       <div className="mx-auto max-w-7.5xl px-4 py-12 sm:px-6 lg:px-8">
@@ -24,7 +27,7 @@ export function SiteFooter() {
           <div>
             <Logo />
             <p className="mt-4 max-w-xs text-sm leading-relaxed text-navy-200">
-              A professional global marketplace connecting customers with automotive technicians.
+              {t('footerTagline')}
             </p>
           </div>
           {sections.map((section) => (
