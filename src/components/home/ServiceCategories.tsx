@@ -6,17 +6,18 @@ import type { TranslationKey } from '../../lib/i18n';
 interface ServiceCategory {
   key: TranslationKey;
   descriptionKey: TranslationKey;
+  slug: string;
   icon: typeof CarFront;
 }
 
 const categories: ServiceCategory[] = [
-  { key: 'categoryAutomotive', descriptionKey: 'categoryAutomotiveDescription', icon: CarFront },
-  { key: 'categoryHome', descriptionKey: 'categoryHomeDescription', icon: House },
-  { key: 'categoryConstruction', descriptionKey: 'categoryConstructionDescription', icon: HardHat },
-  { key: 'categoryIndustrial', descriptionKey: 'categoryIndustrialDescription', icon: Factory },
-  { key: 'categoryCleaning', descriptionKey: 'categoryCleaningDescription', icon: Sparkles },
-  { key: 'categoryIT', descriptionKey: 'categoryITDescription', icon: MonitorCog },
-  { key: 'categoryTransport', descriptionKey: 'categoryTransportDescription', icon: Truck },
+  { key: 'categoryAutomotive', descriptionKey: 'categoryAutomotiveDescription', slug: 'automotive', icon: CarFront },
+  { key: 'categoryHome', descriptionKey: 'categoryHomeDescription', slug: 'home', icon: House },
+  { key: 'categoryConstruction', descriptionKey: 'categoryConstructionDescription', slug: 'construction', icon: HardHat },
+  { key: 'categoryIndustrial', descriptionKey: 'categoryIndustrialDescription', slug: 'industrial', icon: Factory },
+  { key: 'categoryCleaning', descriptionKey: 'categoryCleaningDescription', slug: 'cleaning', icon: Sparkles },
+  { key: 'categoryIT', descriptionKey: 'categoryITDescription', slug: 'it-electronics', icon: MonitorCog },
+  { key: 'categoryTransport', descriptionKey: 'categoryTransportDescription', slug: 'transport', icon: Truck },
 ];
 
 export function ServiceCategories() {
@@ -36,7 +37,7 @@ export function ServiceCategories() {
         {categories.map((category) => (
           <Link
             key={category.key}
-            to="/coming-soon"
+            to={`/find?category=${category.slug}`}
             className="group flex min-h-32 flex-col justify-between rounded-xl border border-white/10 bg-navy-900/60 p-4 transition-all hover:border-electric-500/50 hover:bg-navy-900 sm:min-h-40 sm:p-6"
           >
             <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-electric-500/15 ring-1 ring-inset ring-electric-500/30 transition-colors group-hover:bg-electric-500/25">
