@@ -2,26 +2,28 @@ import { Link } from 'react-router-dom';
 import { Logo } from '../ui/Logo';
 import { useLanguage } from '../../lib/i18n';
 
-const sections = [
-  {
-    heading: 'Dashboards',
-    links: [
-      { to: '/dashboard/customer', label: 'Customer dashboard' },
-      { to: '/dashboard/technician', label: 'Technician dashboard' },
-      { to: '/dashboard/admin', label: 'Admin dashboard' },
-    ],
-  },
-  {
-    heading: 'Company',
-    links: [{ to: '/coming-soon', label: 'About' }, { to: '/coming-soon', label: 'Contact' }],
-  },
-];
-
 export function SiteFooter() {
-  const { t } = useLanguage();
+  const { t, dir } = useLanguage();
+  const sections = [
+    {
+      heading: t('navDashboards'),
+      links: [
+        { to: '/dashboard/customer', label: t('navCustomer') + ' — ' + (dir === 'rtl' ? 'لوحة التحكم' : 'dashboard') },
+        { to: '/dashboard/technician', label: t('navTechnician') + ' — ' + (dir === 'rtl' ? 'لوحة التحكم' : 'dashboard') },
+        { to: '/dashboard/admin', label: t('navAdmin') + ' — ' + (dir === 'rtl' ? 'لوحة التحكم' : 'dashboard') },
+      ],
+    },
+    {
+      heading: t('footerCompany'),
+      links: [
+        { to: '/coming-soon', label: t('footerAbout') },
+        { to: '/coming-soon', label: t('footerContact') },
+      ],
+    },
+  ];
 
   return (
-    <footer className="border-t border-white/10 bg-navy-950">
+    <footer dir={dir} className="border-t border-white/10 bg-navy-950">
       <div className="mx-auto max-w-7.5xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           <div>
@@ -49,7 +51,7 @@ export function SiteFooter() {
           ))}
         </div>
         <div className="mt-12 border-t border-white/10 pt-6 text-sm text-navy-300">
-          © {new Date().getFullYear()} AutoSkill Market. All rights reserved.
+          © {new Date().getFullYear()} AutoSkill Market. {t('copyright')}
         </div>
       </div>
     </footer>
