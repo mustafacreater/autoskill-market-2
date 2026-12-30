@@ -76,7 +76,7 @@ export type TranslationKey = keyof typeof en;
 
 const ar: Record<TranslationKey, string> = {
   heroBadge: 'أوتوسكيل ماركت 2.0',
-  footerTagline: 'سوق عالمي يربط العملاء بمقدمي خدمات مهرة في مختلف التخصصات والخدمات اليومية.'
+  footerTagline: 'سوق عالمي يربط العملاء بمقدمي خدمات مهرة في مختلف التخصصات والخدمات اليومية.',
   heroTitle: 'خبراء مهرة لكل مهمة،',
   heroTitleAccent: 'أينما كنت',
   heroSubtitle:
