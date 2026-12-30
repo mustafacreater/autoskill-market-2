@@ -100,6 +100,12 @@ export function FeaturedTechnicians() {
 
       <div className="mt-8">
         {status === 'loading' && <LoadingState label={t('loadingTechnicians')} />}
+        {status === 'unconfigured' && (
+          <EmptyState
+            title={t('featuredSetupTitle')}
+            description={t('featuredSetupDescription')}
+          />
+        )}
         {status === 'error' && (
           <ErrorState
             title={t('featuredErrorTitle')}
