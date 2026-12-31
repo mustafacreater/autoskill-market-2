@@ -13,6 +13,7 @@ import {
 import { DashboardSectionPage } from './pages/DashboardSectionPage';
 import { ProfileSectionPage } from './pages/ProfileSectionPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
+import { CustomerBookingsPage } from './pages/CustomerBookingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
@@ -36,7 +37,7 @@ export const router = createBrowserRouter([
         element: <DashboardLayout role="customer" />,
         children: [
           { index: true, element: <CustomerDashboardPage /> },
-          { path: 'bookings', element: customerSection('Bookings') },
+          { path: 'bookings', element: <CustomerBookingsPage /> },
           { path: 'profile', element: <ProfileSectionPage role="customer" /> },
           { path: 'settings', element: <ProfileSettingsPage role="customer" /> },
         ],
