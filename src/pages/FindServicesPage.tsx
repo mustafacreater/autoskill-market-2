@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, Search, CarFront, House, HardHat, Factory, Sparkles, MonitorCog, Truck } from 'lucide-react';
+import { ArrowRight, Search, CarFront, House, HardHat, Factory, Sparkles, MonitorCog, Truck, MapPin, Star } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import type { TranslationKey } from '../lib/i18n';
 import { EmptyState } from '../components/ui/EmptyState';
@@ -23,7 +23,7 @@ interface ServiceListing { id: string; full_name: string | null; headline: strin
 type LoadState = 'loading' | 'ready' | 'error' | 'unconfigured';
 
 export function FindServicesPage() {
-  const { t, dir } = useLanguage();
+  const { t, dir, lang } = useLanguage();
   const [params, setParams] = useSearchParams();
   const initialQuery = params.get('q') ?? '';
   const [query, setQuery] = useState(initialQuery);
