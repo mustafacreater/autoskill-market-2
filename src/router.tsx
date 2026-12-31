@@ -14,6 +14,7 @@ import { DashboardSectionPage } from './pages/DashboardSectionPage';
 import { ProfileSectionPage } from './pages/ProfileSectionPage';
 import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
 import { CustomerBookingsPage } from './pages/CustomerBookingsPage';
+import { CustomerReviewsPage } from './pages/CustomerReviewsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
@@ -34,6 +35,7 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <CustomerDashboardPage /> },
           { path: 'bookings', element: <CustomerBookingsPage /> },
+          { path: 'reviews', element: <CustomerReviewsPage /> },
           { path: 'profile', element: <ProfileSectionPage role="customer" /> },
           { path: 'settings', element: <ProfileSettingsPage role="customer" /> },
         ],
