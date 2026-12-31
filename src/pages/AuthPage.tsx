@@ -11,10 +11,17 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [accountType, setAccountType] = useState<'customer' | 'professional'>('customer');
   const [notice, setNotice] = useState(false);
+  const [passwordMismatch, setPasswordMismatch] = useState(false);
   const isRegister = mode === 'register';
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isRegister) {
+      const values = new FormData(event.currentTarget);
+      const mismatch = values.get('password') !== values.get('confirmPassword');
+      setPasswordMismatch(mismatch);
+      if (mismatch) return;
+    }
     setNotice(true);
   }
 
@@ -51,6 +58,8 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               <p className="mt-1">{t('authNotConnectedDescription')}</p>
             </div>
           )}
+
+          {passwordMismatch && <p role="alert" className="mb-5 rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-sm text-rose-100">{t('authPasswordMismatch')}</p>}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {isRegister && (
