@@ -1,12 +1,12 @@
 import { NavLink } from 'react-router-dom';
-import { BarChart3, CalendarClock, LayoutDashboard, Settings, User, Users, BriefcaseBusiness, Star, Images, type LucideIcon } from 'lucide-react';
+import { BarChart3, CalendarClock, LayoutDashboard, Settings, User, Users, BriefcaseBusiness, Star, Images, Wrench, type LucideIcon } from 'lucide-react';
 import { useLanguage } from '../../lib/i18n';
 
 export type DashboardRole = 'customer' | 'technician' | 'admin';
 
 interface NavItem {
   to: string;
-  label: 'navOverview' | 'navBookings' | 'navReviews' | 'navJobs' | 'navPortfolio' | 'navProfile' | 'navSettings' | 'navUsers' | 'navReports';
+  label: 'navOverview' | 'navBookings' | 'navReviews' | 'navJobs' | 'navPortfolio' | 'navServices' | 'navProfile' | 'navSettings' | 'navUsers' | 'navReports';
   icon: LucideIcon;
 }
 
@@ -22,6 +22,7 @@ const navByRole: Record<DashboardRole, NavItem[]> = {
     { to: '.', label: 'navOverview', icon: LayoutDashboard },
     { to: 'jobs', label: 'navJobs', icon: BriefcaseBusiness },
     { to: 'portfolio', label: 'navPortfolio', icon: Images },
+    { to: 'services', label: 'navServices', icon: Wrench },
     { to: 'profile', label: 'navProfile', icon: User },
     { to: 'settings', label: 'navSettings', icon: Settings },
   ],
