@@ -80,9 +80,9 @@ export function FindServicesPage() {
             </span>
             <h2 className="mt-4 text-lg font-semibold text-white">{t(category.title)}</h2>
             <p className="mt-2 min-h-10 text-sm leading-relaxed text-navy-200">{t(category.description)}</p>
-            <button type="button" onClick={() => chooseCategory(category.slug)} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-electric-400 hover:text-electric-300">
+            <Link to={`/categories/${category.slug}`} className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-electric-400 hover:text-electric-300">
               {t('categoriesCta')} <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
-            </button>
+            </Link>
           </article>
         ))}
       </div>
