@@ -34,12 +34,12 @@ const navByRole: Record<DashboardRole, NavItem[]> = {
   ],
 };
 
-export function DashboardNav({ role }: { role: DashboardRole }) {
+export function DashboardNav({ role, onNavigate }: { role: DashboardRole; onNavigate?: () => void }) {
   const { t, dir } = useLanguage();
   return (
-    <nav dir={dir} aria-label={t('navDashboards')} className="flex gap-1 overflow-x-auto rounded-xl border border-white/10 bg-navy-900/50 p-2 lg:flex-col">
+    <nav dir={dir} aria-label={t('navDashboards')} className="flex flex-col gap-1 rounded-xl border border-white/10 bg-navy-900/50 p-2">
       {navByRole[role].map((item) => (
-        <NavLink key={item.to} to={item.to} end={item.to === '.'} className={({ isActive }) =>
+        <NavLink key={item.to} to={item.to} end={item.to === '.'} onClick={onNavigate} className={({ isActive }) =>
           `flex min-h-10 flex-shrink-0 items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-400 ${isActive ? 'bg-electric-500/15 text-electric-300 ring-1 ring-inset ring-electric-500/30' : 'text-navy-100 hover:bg-white/5 hover:text-white'}`
         }>
           <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
