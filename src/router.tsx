@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
 import { HomePage } from './pages/HomePage';
+import { AuthPage } from './pages/AuthPage';
 import { FindServicesPage } from './pages/FindServicesPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import {
@@ -25,6 +26,8 @@ export const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: 'find', element: <FindServicesPage /> },
       { path: 'coming-soon', element: <ComingSoonPage /> },
+      { path: 'sign-in', element: <AuthPage mode="signin" /> },
+      { path: 'register', element: <AuthPage mode="register" /> },
       { path: 'dashboard', element: <Navigate to="/dashboard/customer" replace /> },
       {
         path: 'dashboard/customer',
