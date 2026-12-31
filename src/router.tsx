@@ -17,10 +17,6 @@ import { CustomerBookingsPage } from './pages/CustomerBookingsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
-const customerSection = (section: string) => (
-  <DashboardSectionPage role="customer" section={section} />
-);
-
 export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
