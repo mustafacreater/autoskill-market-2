@@ -158,6 +158,12 @@ const en = {
   authSignInLink: 'Sign in',
   authRegisterLink: 'Create an account',
   authPasswordMismatch: 'The passwords do not match. Please check and try again.',
+  authServiceUnavailable: 'The authentication service is not available. Please try again later.',
+  authNameRequired: 'Please enter your full name.',
+  authAccountCreated: 'Your account has been created. Welcome to AutoSkill Market!',
+  authCheckEmail: 'Registration received. Please check your email and confirm your address before signing in.',
+  authUnexpectedError: 'Something went wrong. Please try again.',
+  authWorking: 'Please wait…',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -317,6 +323,12 @@ const ar: Record<TranslationKey, string> = {
   authSignInLink: 'تسجيل الدخول',
   authRegisterLink: 'إنشاء حساب',
   authPasswordMismatch: 'كلمتا المرور غير متطابقتين. يرجى التحقق والمحاولة مرة أخرى.',
+  authServiceUnavailable: 'خدمة المصادقة غير متاحة حاليًا. يرجى المحاولة لاحقًا.',
+  authNameRequired: 'يرجى إدخال اسمك الكامل.',
+  authAccountCreated: 'تم إنشاء حسابك. مرحبًا بك في أوتوسكيل ماركت!',
+  authCheckEmail: 'تم استلام التسجيل. يرجى التحقق من بريدك الإلكتروني وتأكيد عنوانك قبل تسجيل الدخول.',
+  authUnexpectedError: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
+  authWorking: 'يرجى الانتظار…',
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = { en, ar };
