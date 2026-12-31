@@ -18,6 +18,7 @@ import { CustomerReviewsPage } from './pages/CustomerReviewsPage';
 import { TechnicianDashboardOverviewPage } from './pages/TechnicianDashboardOverviewPage';
 import { TechnicianJobsPage } from './pages/TechnicianJobsPage';
 import { TechnicianPortfolioPage } from './pages/TechnicianPortfolioPage';
+import { TechnicianServicesPage } from './pages/TechnicianServicesPage';
 import { CompanyPage } from './pages/CompanyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
@@ -54,6 +55,7 @@ export const router = createBrowserRouter([
           { index: true, element: <TechnicianDashboardOverviewPage /> },
           { path: 'jobs', element: <TechnicianJobsPage /> },
           { path: 'portfolio', element: <TechnicianPortfolioPage /> },
+          { path: 'services', element: <TechnicianServicesPage /> },
           { path: 'profile', element: <ProfileSectionPage role="technician" /> },
           { path: 'settings', element: <ProfileSettingsPage role="technician" /> },
         ],
