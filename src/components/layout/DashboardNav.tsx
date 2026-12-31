@@ -1,66 +1,46 @@
 import { NavLink } from 'react-router-dom';
-import {
-  BarChart3,
-  CalendarClock,
-  LayoutDashboard,
-  Settings,
-  User,
-  type LucideIcon,
-} from 'lucide-react';
+import { BarChart3, CalendarClock, LayoutDashboard, Settings, User, Users, BriefcaseBusiness, type LucideIcon } from 'lucide-react';
+import { useLanguage } from '../../lib/i18n';
 
 export type DashboardRole = 'customer' | 'technician' | 'admin';
 
 interface NavItem {
   to: string;
-  label: string;
+  label: 'navOverview' | 'navBookings' | 'navJobs' | 'navProfile' | 'navSettings' | 'navUsers' | 'navReports';
   icon: LucideIcon;
 }
 
 const navByRole: Record<DashboardRole, NavItem[]> = {
   customer: [
-    { to: '.', label: 'Overview', icon: LayoutDashboard },
-    { to: 'bookings', label: 'Bookings', icon: CalendarClock },
-    { to: 'profile', label: 'Profile', icon: User },
-    { to: 'settings', label: 'Settings', icon: Settings },
+    { to: '.', label: 'navOverview', icon: LayoutDashboard },
+    { to: 'bookings', label: 'navBookings', icon: CalendarClock },
+    { to: 'profile', label: 'navProfile', icon: User },
+    { to: 'settings', label: 'navSettings', icon: Settings },
   ],
   technician: [
-    { to: '.', label: 'Overview', icon: LayoutDashboard },
-    { to: 'jobs', label: 'Jobs', icon: CalendarClock },
-    { to: 'profile', label: 'Profile', icon: User },
-    { to: 'settings', label: 'Settings', icon: Settings },
+    { to: '.', label: 'navOverview', icon: LayoutDashboard },
+    { to: 'jobs', label: 'navJobs', icon: BriefcaseBusiness },
+    { to: 'profile', label: 'navProfile', icon: User },
+    { to: 'settings', label: 'navSettings', icon: Settings },
   ],
   admin: [
-    { to: '.', label: 'Overview', icon: LayoutDashboard },
-    { to: 'users', label: 'Users', icon: User },
-    { to: 'reports', label: 'Reports', icon: BarChart3 },
-    { to: 'settings', label: 'Settings', icon: Settings },
+    { to: '.', label: 'navOverview', icon: LayoutDashboard },
+    { to: 'users', label: 'navUsers', icon: Users },
+    { to: 'reports', label: 'navReports', icon: BarChart3 },
+    { to: 'settings', label: 'navSettings', icon: Settings },
   ],
 };
 
-interface DashboardNavProps {
-  role: DashboardRole;
-}
-
-export function DashboardNav({ role }: DashboardNavProps) {
-  const items = navByRole[role];
-
+export function DashboardNav({ role }: { role: DashboardRole }) {
+  const { t, dir } = useLanguage();
   return (
-    <nav aria-label={`${role} dashboard`} className="flex gap-1 overflow-x-auto lg:flex-col">
-      {items.map((item) => (
-        <NavLink
-          key={item.label}
-          to={item.to}
-          end={item.to === '.'}
-          className={({ isActive }) =>
-            `flex flex-shrink-0 items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors ${
-              isActive
-                ? 'bg-electric-500/15 text-electric-300 ring-1 ring-inset ring-electric-500/30'
-                : 'text-navy-100 hover:bg-white/5 hover:text-white'
-            }`
-          }
-        >
-          <item.icon className="h-[18px] w-[18px]" aria-hidden />
-          {item.label}
+    <nav dir={dir} aria-label={t('navDashboards')} className="flex gap-1 overflow-x-auto rounded-xl border border-white/10 bg-navy-900/50 p-2 lg:flex-col">
+      {navByRole[role].map((item) => (
+        <NavLink key={item.to} to={item.to} end={item.to === '.'} className={({ isActive }) =>
+          `flex min-h-10 flex-shrink-0 items-center gap-2.5 rounded-lg px-3.5 py-2.5 text-sm font-medium transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-400 ${isActive ? 'bg-electric-500/15 text-electric-300 ring-1 ring-inset ring-electric-500/30' : 'text-navy-100 hover:bg-white/5 hover:text-white'}`
+        }>
+          <item.icon className="h-[18px] w-[18px] shrink-0" aria-hidden />
+          {t(item.label)}
         </NavLink>
       ))}
     </nav>
