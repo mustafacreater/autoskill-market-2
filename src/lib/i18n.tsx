@@ -301,7 +301,7 @@ const en = {
   profileEmail: 'Email address',
   profileLocation: 'Location',
   profileNotProvided: 'Not provided',
-  profileReadOnlyNote: 'These details are read-only for now. Profile editing will be enabled after its update permissions and validation are ready.',
+  profileReadOnlyNote: 'To update your name or location, open Settings. Your email address is managed by your sign-in account.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -604,7 +604,7 @@ const ar: Record<TranslationKey, string> = {
   profileEmail: 'البريد الإلكتروني',
   profileLocation: 'الموقع',
   profileNotProvided: 'غير متوفر',
-  profileReadOnlyNote: 'هذه البيانات للعرض فقط حاليًا. سيتم تفعيل تعديل الملف بعد تجهيز صلاحيات التحديث والتحقق منها.',
+  profileReadOnlyNote: 'لتحديث اسمك أو موقعك، افتح الإعدادات. تتم إدارة بريدك الإلكتروني من خلال حساب تسجيل الدخول.',
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = { en, ar };
