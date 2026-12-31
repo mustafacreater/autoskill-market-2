@@ -76,7 +76,7 @@ export function TechnicianPortfolioPage() {
     if (form.file) {
       const extension = form.file.name.split('.').pop()?.toLowerCase() || 'bin';
       newPath = authData.user.id + '/' + crypto.randomUUID() + '.' + extension;
-      newMediaType = form.file.type;
+      newMediaType = form.file.type.startsWith('video/') ? 'video' : 'image';
       const { error: uploadError } = await supabase.storage.from('technician-portfolio').upload(newPath, form.file, { upsert: false, contentType: form.file.type });
       if (uploadError) { setFormError(t('techPortfolioUploadError')); setSaving(false); return; }
     }
