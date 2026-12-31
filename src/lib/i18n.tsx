@@ -100,8 +100,8 @@ const en = {
   dashTechnicianTitle: 'Your professional workspace',
   dashAdminTitle: 'Marketplace administration',
   dashboardWelcome: 'Keep your marketplace activity organised and find the tools for your next step.',
-  dashboardSetupTitle: 'Live account features are not connected yet',
-  dashboardSetupDescription: 'This dashboard is a working interface preview. Sign-in, permissions and live records must be connected and tested before account actions can be used. No sample data is displayed.',
+  dashboardSetupTitle: 'Bookings and marketplace actions are not connected yet',
+  dashboardSetupDescription: 'Your account sign-in and dashboard access are connected. Booking records and marketplace actions are still being built and tested. No sample data is displayed.',
   dashboardWorkspaceTitle: 'Your workspace',
   dashboardWorkspaceSubtitle: 'Open a section to see its current setup and next steps.',
   dashBookings: 'Your bookings',
@@ -168,6 +168,14 @@ const en = {
   authAccessUnavailable: 'Account access could not be verified',
   authAccessUnavailableDescription: 'We could not confirm your account role. Please sign in again or contact support if the problem continues.',
   authSignOut: 'Sign out',
+  profileReadOnlyIntro: 'Your current account details from AutoSkill Market.',
+  profileLoading: 'Loading your profile…',
+  profileLoadError: 'Could not load your profile',
+  profileLoadErrorDescription: 'We could not retrieve your account details. Please refresh the page or sign in again.',
+  profileEmail: 'Email address',
+  profileLocation: 'Location',
+  profileNotProvided: 'Not provided',
+  profileReadOnlyNote: 'These details are read-only for now. Profile editing will be enabled after its update permissions and validation are ready.',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -337,6 +345,14 @@ const ar: Record<TranslationKey, string> = {
   authAccessUnavailable: 'تعذر التحقق من صلاحية الحساب',
   authAccessUnavailableDescription: 'تعذر تأكيد نوع حسابك. يرجى تسجيل الدخول مرة أخرى أو التواصل مع الدعم إذا استمرت المشكلة.',
   authSignOut: 'تسجيل الخروج',
+  profileReadOnlyIntro: 'بيانات حسابك الحالية في أوتوسكيل ماركت.',
+  profileLoading: 'جارٍ تحميل ملفك الشخصي…',
+  profileLoadError: 'تعذر تحميل ملفك الشخصي',
+  profileLoadErrorDescription: 'تعذر استرجاع بيانات حسابك. يرجى تحديث الصفحة أو تسجيل الدخول مرة أخرى.',
+  profileEmail: 'البريد الإلكتروني',
+  profileLocation: 'الموقع',
+  profileNotProvided: 'غير متوفر',
+  profileReadOnlyNote: 'هذه البيانات للعرض فقط حاليًا. سيتم تفعيل تعديل الملف بعد تجهيز صلاحيات التحديث والتحقق منها.',
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = { en, ar };
