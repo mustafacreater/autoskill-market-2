@@ -16,8 +16,8 @@ export function SiteFooter() {
     {
       heading: t('footerCompany'),
       links: [
-        { to: '/coming-soon', label: t('footerAbout') },
-        { to: '/coming-soon', label: t('footerContact') },
+        { to: '/about', label: t('footerAbout') },
+        { to: '/contact', label: t('footerContact') },
       ],
     },
   ];
