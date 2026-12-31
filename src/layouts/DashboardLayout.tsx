@@ -22,6 +22,7 @@ export function DashboardLayout({ role }: DashboardLayoutProps) {
   const location = useLocation();
   const [session, setSession] = useState<Session | null>(null);
   const [authReady, setAuthReady] = useState(false);
+  const [authRevision, setAuthRevision] = useState(0);
   const [profileRole, setProfileRole] = useState<DashboardRole | null>(null);
   const [profileReady, setProfileReady] = useState(false);
   const [accessError, setAccessError] = useState(false);
@@ -38,6 +39,7 @@ export function DashboardLayout({ role }: DashboardLayoutProps) {
     const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
       if (!active) return;
       setSession(nextSession);
+      setAuthRevision((revision) => revision + 1);
       setProfileRole(null);
       setProfileReady(false);
       setAccessError(false);
@@ -81,7 +83,7 @@ export function DashboardLayout({ role }: DashboardLayoutProps) {
     return () => {
       active = false;
     };
-  }, [authReady, session?.user.id]);
+  }, [authReady, authRevision, session?.user.id]);
 
   const signOut = async () => {
     if (!supabase) return;
