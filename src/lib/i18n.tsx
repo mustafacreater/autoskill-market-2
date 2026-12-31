@@ -236,7 +236,7 @@ const en = {
   techPortfolioUploadError: 'The file could not be uploaded. Check your file and try again.',
   techPortfolioActionError: 'This portfolio item could not be deleted. Please try again.',
   techPortfolioOldFileCleanupError: 'The portfolio item was saved, but an old file could not be removed. Please contact support.',
-  techPortfolioSecurityNote: 'Only items belonging to your signed-in technician account can be managed here. Uploaded files are stored in private portfolio storage.';
+  techPortfolioSecurityNote: 'Only items belonging to your signed-in technician account can be managed here. Uploaded files are stored in private portfolio storage.',
   customerReviewsTitle: 'Your reviews',
   customerReviewsIntro: 'See the feedback you have shared about completed services.',
   customerReviewsLoading: 'Loading your reviews…',
