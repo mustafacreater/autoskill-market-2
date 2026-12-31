@@ -164,6 +164,10 @@ const en = {
   authCheckEmail: 'Registration received. Please check your email and confirm your address before signing in.',
   authUnexpectedError: 'Something went wrong. Please try again.',
   authWorking: 'Please wait…',
+  authCheckingAccess: 'Checking your account access…',
+  authAccessUnavailable: 'Account access could not be verified',
+  authAccessUnavailableDescription: 'We could not confirm your account role. Please sign in again or contact support if the problem continues.',
+  authSignOut: 'Sign out',
 } as const;
 
 export type TranslationKey = keyof typeof en;
@@ -329,6 +333,10 @@ const ar: Record<TranslationKey, string> = {
   authCheckEmail: 'تم استلام التسجيل. يرجى التحقق من بريدك الإلكتروني وتأكيد عنوانك قبل تسجيل الدخول.',
   authUnexpectedError: 'حدث خطأ ما. يرجى المحاولة مرة أخرى.',
   authWorking: 'يرجى الانتظار…',
+  authCheckingAccess: 'جارٍ التحقق من صلاحية الوصول إلى حسابك…',
+  authAccessUnavailable: 'تعذر التحقق من صلاحية الحساب',
+  authAccessUnavailableDescription: 'تعذر تأكيد نوع حسابك. يرجى تسجيل الدخول مرة أخرى أو التواصل مع الدعم إذا استمرت المشكلة.',
+  authSignOut: 'تسجيل الخروج',
 };
 
 const dictionaries: Record<Language, Record<TranslationKey, string>> = { en, ar };
