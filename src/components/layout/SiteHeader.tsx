@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, LogIn } from 'lucide-react';
 import { Logo } from '../ui/Logo';
 import { useLanguage } from '../../lib/i18n';
 
@@ -26,13 +26,22 @@ export function SiteHeader() {
             </Link>
           ))}
         </nav>
+        <div className="flex shrink-0 items-center gap-2">
         <Link
-          to="/coming-soon"
+          to="/sign-in"
+          className="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-semibold text-navy-100 transition-colors hover:bg-white/5 hover:text-white sm:inline-flex"
+        >
+          <LogIn className="h-4 w-4" aria-hidden />
+          {t('authSignInButton')}
+        </Link>
+        <Link
+          to="/register"
           className="inline-flex items-center gap-1.5 rounded-lg bg-electric-500 px-3.5 py-2 text-sm font-semibold text-white shadow-sm shadow-electric-900/40 transition-colors hover:bg-electric-600 sm:px-4 sm:py-2.5"
         >
           {t('getStarted')}
-          <ArrowRight className="h-4 w-4" aria-hidden />
+          <ArrowRight className="h-4 w-4 rtl:rotate-180" aria-hidden />
         </Link>
+        </div>
       </div>
     </header>
   );
