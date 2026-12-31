@@ -1,11 +1,12 @@
 import { Outlet } from 'react-router-dom';
 import { DashboardNav, type DashboardRole } from '../components/layout/DashboardNav';
 import { Logo } from '../components/ui/Logo';
+import { useLanguage } from '../lib/i18n';
 
-const roleLabels: Record<DashboardRole, string> = {
-  customer: 'Customer',
-  technician: 'Technician',
-  admin: 'Admin',
+const roleLabels: Record<DashboardRole, 'navCustomer' | 'navTechnician' | 'navAdmin'> = {
+  customer: 'navCustomer',
+  technician: 'navTechnician',
+  admin: 'navAdmin',
 };
 
 interface DashboardLayoutProps {
@@ -13,13 +14,14 @@ interface DashboardLayoutProps {
 }
 
 export function DashboardLayout({ role }: DashboardLayoutProps) {
+  const { t, dir } = useLanguage();
   return (
-    <div className="flex min-h-screen flex-col">
+    <div dir={dir} className="flex min-h-screen flex-col">
       <header className="sticky top-0 z-40 border-b border-white/10 bg-navy-950/90 backdrop-blur">
-        <div className="mx-auto flex h-16 max-w-7.5xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <div className="mx-auto flex h-16 max-w-7.5xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
           <Logo />
           <span className="rounded-full bg-white/5 px-3 py-1 text-xs font-medium text-navy-100 ring-1 ring-inset ring-white/15">
-            {roleLabels[role]} dashboard
+            {t(roleLabels[role])} · {t('dashboardEyebrow')}
           </span>
         </div>
       </header>
