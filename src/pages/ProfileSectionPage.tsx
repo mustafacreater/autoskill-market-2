@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { Mail, MapPin, UserRound, ShieldCheck, AlertCircle, LoaderCircle } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import type { DashboardRole } from '../components/layout/DashboardNav';
@@ -103,7 +104,12 @@ export function ProfileSectionPage({ role }: { role: DashboardRole }) {
               </div>
             </div>
           </dl>
-          <p className="border-t border-white/10 px-5 py-4 text-xs leading-relaxed text-navy-300">{t('profileReadOnlyNote')}</p>
+          <div className="flex flex-col gap-3 border-t border-white/10 px-5 py-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs leading-relaxed text-navy-300">{t('profileReadOnlyNote')}</p>
+            <Link to={`/dashboard/${role}/settings`} className="inline-flex min-h-10 shrink-0 items-center justify-center rounded-lg bg-electric-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-electric-400 focus:outline-none focus:ring-2 focus:ring-electric-300 focus:ring-offset-2 focus:ring-offset-navy-900">
+              {t('sectionSettings')}
+            </Link>
+          </div>
         </section>
       )}
     </div>
