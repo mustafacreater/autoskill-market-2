@@ -175,8 +175,8 @@ export const router = createBrowserRouter([
           {
             path: 'reports',
             lazy: async () => {
-              const { DashboardSectionPage } = await import('./pages/DashboardSectionPage');
-              return { Component: () => <DashboardSectionPage role="admin" section="Reports" /> };
+              const { AdminReportsPage } = await import('./pages/AdminReportsPage');
+              return { Component: AdminReportsPage };
             },
           },
           {
