@@ -1,26 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { PublicLayout } from './layouts/PublicLayout';
 import { DashboardLayout } from './layouts/DashboardLayout';
-import { HomePage } from './pages/HomePage';
-import { AuthPage } from './pages/AuthPage';
-import { FindServicesPage } from './pages/FindServicesPage';
-import { CategoryPage } from './pages/CategoryPage';
-import { ComingSoonPage } from './pages/ComingSoonPage';
-import {
-  AdminDashboardPage,
-  CustomerDashboardPage,
-} from './pages/dashboards';
-import { DashboardSectionPage } from './pages/DashboardSectionPage';
-import { ProfileSectionPage } from './pages/ProfileSectionPage';
-import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
-import { CustomerBookingsPage } from './pages/CustomerBookingsPage';
-import { CustomerReviewsPage } from './pages/CustomerReviewsPage';
-import { TechnicianDashboardOverviewPage } from './pages/TechnicianDashboardOverviewPage';
-import { TechnicianJobsPage } from './pages/TechnicianJobsPage';
-import { TechnicianPortfolioPage } from './pages/TechnicianPortfolioPage';
-import { TechnicianServicesPage } from './pages/TechnicianServicesPage';
-import { CompanyPage } from './pages/CompanyPage';
-import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
 export const router = createBrowserRouter([
@@ -28,49 +8,193 @@ export const router = createBrowserRouter([
     element: <PublicLayout />,
     errorElement: <RouteErrorPage />,
     children: [
-      { path: '/', element: <HomePage /> },
-      { path: 'find', element: <FindServicesPage /> },
-      { path: 'categories/:slug', element: <CategoryPage /> },
-      { path: 'about', element: <CompanyPage page="about" /> },
-      { path: 'contact', element: <CompanyPage page="contact" /> },
-      { path: 'coming-soon', element: <ComingSoonPage /> },
-      { path: 'sign-in', element: <AuthPage mode="signin" /> },
-      { path: 'register', element: <AuthPage mode="register" /> },
+      {
+        path: '/',
+        lazy: async () => {
+          const { HomePage } = await import('./pages/HomePage');
+          return { Component: HomePage };
+        },
+      },
+      {
+        path: 'find',
+        lazy: async () => {
+          const { FindServicesPage } = await import('./pages/FindServicesPage');
+          return { Component: FindServicesPage };
+        },
+      },
+      {
+        path: 'categories/:slug',
+        lazy: async () => {
+          const { CategoryPage } = await import('./pages/CategoryPage');
+          return { Component: CategoryPage };
+        },
+      },
+      {
+        path: 'about',
+        lazy: async () => {
+          const { CompanyPage } = await import('./pages/CompanyPage');
+          return { Component: () => <CompanyPage page="about" /> };
+        },
+      },
+      {
+        path: 'contact',
+        lazy: async () => {
+          const { CompanyPage } = await import('./pages/CompanyPage');
+          return { Component: () => <CompanyPage page="contact" /> };
+        },
+      },
+      {
+        path: 'coming-soon',
+        lazy: async () => {
+          const { ComingSoonPage } = await import('./pages/ComingSoonPage');
+          return { Component: ComingSoonPage };
+        },
+      },
+      {
+        path: 'sign-in',
+        lazy: async () => {
+          const { AuthPage } = await import('./pages/AuthPage');
+          return { Component: () => <AuthPage mode="signin" /> };
+        },
+      },
+      {
+        path: 'register',
+        lazy: async () => {
+          const { AuthPage } = await import('./pages/AuthPage');
+          return { Component: () => <AuthPage mode="register" /> };
+        },
+      },
       { path: 'dashboard', element: <Navigate to="/dashboard/customer" replace /> },
       {
         path: 'dashboard/customer',
         element: <DashboardLayout role="customer" />,
         children: [
-          { index: true, element: <CustomerDashboardPage /> },
-          { path: 'bookings', element: <CustomerBookingsPage /> },
-          { path: 'reviews', element: <CustomerReviewsPage /> },
-          { path: 'profile', element: <ProfileSectionPage role="customer" /> },
-          { path: 'settings', element: <ProfileSettingsPage role="customer" /> },
+          {
+            index: true,
+            lazy: async () => {
+              const { CustomerDashboardPage } = await import('./pages/dashboards');
+              return { Component: CustomerDashboardPage };
+            },
+          },
+          {
+            path: 'bookings',
+            lazy: async () => {
+              const { CustomerBookingsPage } = await import('./pages/CustomerBookingsPage');
+              return { Component: CustomerBookingsPage };
+            },
+          },
+          {
+            path: 'reviews',
+            lazy: async () => {
+              const { CustomerReviewsPage } = await import('./pages/CustomerReviewsPage');
+              return { Component: CustomerReviewsPage };
+            },
+          },
+          {
+            path: 'profile',
+            lazy: async () => {
+              const { ProfileSectionPage } = await import('./pages/ProfileSectionPage');
+              return { Component: () => <ProfileSectionPage role="customer" /> };
+            },
+          },
+          {
+            path: 'settings',
+            lazy: async () => {
+              const { ProfileSettingsPage } = await import('./pages/ProfileSettingsPage');
+              return { Component: () => <ProfileSettingsPage role="customer" /> };
+            },
+          },
         ],
       },
       {
         path: 'dashboard/technician',
         element: <DashboardLayout role="technician" />,
         children: [
-          { index: true, element: <TechnicianDashboardOverviewPage /> },
-          { path: 'jobs', element: <TechnicianJobsPage /> },
-          { path: 'portfolio', element: <TechnicianPortfolioPage /> },
-          { path: 'services', element: <TechnicianServicesPage /> },
-          { path: 'profile', element: <ProfileSectionPage role="technician" /> },
-          { path: 'settings', element: <ProfileSettingsPage role="technician" /> },
+          {
+            index: true,
+            lazy: async () => {
+              const { TechnicianDashboardOverviewPage } = await import('./pages/TechnicianDashboardOverviewPage');
+              return { Component: TechnicianDashboardOverviewPage };
+            },
+          },
+          {
+            path: 'jobs',
+            lazy: async () => {
+              const { TechnicianJobsPage } = await import('./pages/TechnicianJobsPage');
+              return { Component: TechnicianJobsPage };
+            },
+          },
+          {
+            path: 'portfolio',
+            lazy: async () => {
+              const { TechnicianPortfolioPage } = await import('./pages/TechnicianPortfolioPage');
+              return { Component: TechnicianPortfolioPage };
+            },
+          },
+          {
+            path: 'services',
+            lazy: async () => {
+              const { TechnicianServicesPage } = await import('./pages/TechnicianServicesPage');
+              return { Component: TechnicianServicesPage };
+            },
+          },
+          {
+            path: 'profile',
+            lazy: async () => {
+              const { ProfileSectionPage } = await import('./pages/ProfileSectionPage');
+              return { Component: () => <ProfileSectionPage role="technician" /> };
+            },
+          },
+          {
+            path: 'settings',
+            lazy: async () => {
+              const { ProfileSettingsPage } = await import('./pages/ProfileSettingsPage');
+              return { Component: () => <ProfileSettingsPage role="technician" /> };
+            },
+          },
         ],
       },
       {
         path: 'dashboard/admin',
         element: <DashboardLayout role="admin" />,
         children: [
-          { index: true, element: <AdminDashboardPage /> },
-          { path: 'users', element: <DashboardSectionPage role="admin" section="Users" /> },
-          { path: 'reports', element: <DashboardSectionPage role="admin" section="Reports" /> },
-          { path: 'settings', element: <DashboardSectionPage role="admin" section="Settings" /> },
+          {
+            index: true,
+            lazy: async () => {
+              const { AdminDashboardPage } = await import('./pages/dashboards');
+              return { Component: AdminDashboardPage };
+            },
+          },
+          {
+            path: 'users',
+            lazy: async () => {
+              const { DashboardSectionPage } = await import('./pages/DashboardSectionPage');
+              return { Component: () => <DashboardSectionPage role="admin" section="Users" /> };
+            },
+          },
+          {
+            path: 'reports',
+            lazy: async () => {
+              const { DashboardSectionPage } = await import('./pages/DashboardSectionPage');
+              return { Component: () => <DashboardSectionPage role="admin" section="Reports" /> };
+            },
+          },
+          {
+            path: 'settings',
+            lazy: async () => {
+              const { DashboardSectionPage } = await import('./pages/DashboardSectionPage');
+              return { Component: () => <DashboardSectionPage role="admin" section="Settings" /> };
+            },
+          },
         ],
       },
-      { path: '*', element: <NotFoundPage /> },
+      {
+        path: '*',
+        lazy: async () => {
+          const { NotFoundPage } = await import('./pages/NotFoundPage');
+          return { Component: NotFoundPage };
+        },
+      },
     ],
   },
 ]);
