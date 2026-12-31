@@ -17,6 +17,7 @@ import { CustomerBookingsPage } from './pages/CustomerBookingsPage';
 import { CustomerReviewsPage } from './pages/CustomerReviewsPage';
 import { TechnicianDashboardOverviewPage } from './pages/TechnicianDashboardOverviewPage';
 import { TechnicianJobsPage } from './pages/TechnicianJobsPage';
+import { CompanyPage } from './pages/CompanyPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
@@ -28,6 +29,8 @@ export const router = createBrowserRouter([
       { path: '/', element: <HomePage /> },
       { path: 'find', element: <FindServicesPage /> },
       { path: 'categories/:slug', element: <CategoryPage /> },
+      { path: 'about', element: <CompanyPage page="about" /> },
+      { path: 'contact', element: <CompanyPage page="contact" /> },
       { path: 'coming-soon', element: <ComingSoonPage /> },
       { path: 'sign-in', element: <AuthPage mode="signin" /> },
       { path: 'register', element: <AuthPage mode="register" /> },
