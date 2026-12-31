@@ -1,28 +1,94 @@
 import { useState, type FormEvent } from 'react';
-import { Link } from 'react-router-dom';
-import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, UserRound } from 'lucide-react';
+import { Link, useNavigate } from 'react-router-dom';
+import { ArrowRight, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, UserRound, LoaderCircle } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
+import { supabase } from '../lib/supabase';
 
 type AuthMode = 'signin' | 'register';
 
 export function AuthPage({ mode }: { mode: AuthMode }) {
   const { t, dir } = useLanguage();
+  const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [accountType, setAccountType] = useState<'customer' | 'professional'>('customer');
-  const [notice, setNotice] = useState(false);
-  const [passwordMismatch, setPasswordMismatch] = useState(false);
+  const [notice, setNotice] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [busy, setBusy] = useState(false);
   const isRegister = mode === 'register';
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isRegister) {
-      const values = new FormData(event.currentTarget);
-      const mismatch = values.get('password') !== values.get('confirmPassword');
-      setPasswordMismatch(mismatch);
-      if (mismatch) return;
+    setNotice(null);
+    if (!supabase) {
+      setNotice({ type: 'error', message: t('authServiceUnavailable') });
+      return;
     }
-    setNotice(true);
+
+    const values = new FormData(event.currentTarget);
+    const email = String(values.get('email') ?? '').trim().toLowerCase();
+    const password = String(values.get('password') ?? '');
+    setBusy(true);
+
+    try {
+      if (isRegister) {
+        const fullName = String(values.get('fullName') ?? '').trim();
+        const confirmPassword = String(values.get('confirmPassword') ?? '');
+        if (password !== confirmPassword) {
+          setNotice({ type: 'error', message: t('authPasswordMismatch') });
+          return;
+        }
+        if (!fullName) {
+          setNotice({ type: 'error', message: t('authNameRequired') });
+          return;
+        }
+
+        const { data, error } = await supabase.auth.signUp({
+          email,
+          password,
+          options: {
+            data: {
+              full_name: fullName,
+              role: accountType === 'professional' ? 'technician' : 'customer',
+            },
+            emailRedirectTo: window.location.origin + '/sign-in',
+          },
+        });
+        if (error) throw error;
+
+        if (data.session) {
+          setNotice({ type: 'success', message: t('authAccountCreated') });
+          navigate(accountType === 'professional' ? '/dashboard/technician' : '/dashboard/customer', { replace: true });
+        } else {
+          setNotice({ type: 'success', message: t('authCheckEmail') });
+        }
+      } else {
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+        if (error) throw error;
+        if (!data.user) throw new Error('Authenticated user was not returned.');
+
+        const { data: profile, error: profileError } = await supabase
+          .from('profiles')
+          .select('role')
+          .eq('id', data.user.id)
+          .single();
+        if (profileError || !profile) {
+          await supabase.auth.signOut();
+          throw new Error('Your marketplace profile could not be loaded. Please contact support.');
+        }
+
+        const destination = profile.role === 'admin'
+          ? '/dashboard/admin'
+          : profile.role === 'technician'
+            ? '/dashboard/technician'
+            : '/dashboard/customer';
+        navigate(destination, { replace: true });
+      }
+    } catch (error) {
+      const message = error instanceof Error ? error.message : t('authUnexpectedError');
+      setNotice({ type: 'error', message });
+    } finally {
+      setBusy(false);
+    }
   }
 
   const fieldClass = 'w-full rounded-xl border border-white/10 bg-navy-950/70 py-3.5 text-sm text-white outline-none transition placeholder:text-navy-300 focus:border-electric-400 focus:ring-2 focus:ring-electric-500/20 ps-11 pe-4';
@@ -53,13 +119,10 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
           </div>
 
           {notice && (
-            <div role="status" className="mb-6 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm leading-6 text-amber-100">
-              <p className="font-semibold">{t('authNotConnectedTitle')}</p>
-              <p className="mt-1">{t('authNotConnectedDescription')}</p>
+            <div role={notice.type === 'error' ? 'alert' : 'status'} className={`mb-6 rounded-xl border p-4 text-sm leading-6 ${notice.type === 'error' ? 'border-rose-400/30 bg-rose-400/10 text-rose-100' : 'border-emerald-400/30 bg-emerald-400/10 text-emerald-100'}`}>
+              {notice.message}
             </div>
           )}
-
-          {passwordMismatch && <p role="alert" className="mb-5 rounded-xl border border-rose-400/30 bg-rose-400/10 p-3 text-sm text-rose-100">{t('authPasswordMismatch')}</p>}
 
           <form onSubmit={handleSubmit} className="space-y-5">
             {isRegister && (
@@ -118,15 +181,12 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               </div>
             )}
 
-            {!isRegister && (
-              <div className="flex justify-end">
-                <span className="text-xs text-navy-300">{t('authForgotPasswordSoon')}</span>
-              </div>
-            )}
+            {!isRegister && <div className="flex justify-end"><span className="text-xs text-navy-300">{t('authForgotPasswordSoon')}</span></div>}
 
-            <button type="submit" className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-electric-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-electric-950/30 transition hover:bg-electric-600 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-300">
-              {isRegister ? t('authCreateButton') : t('authSignInButton')}
-              <ArrowRight className="h-4 w-4 rtl:rotate-180" />
+            <button type="submit" disabled={busy} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-electric-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-electric-950/30 transition hover:bg-electric-600 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-300">
+              {busy && <LoaderCircle className="h-4 w-4 animate-spin" />}
+              {busy ? t('authWorking') : isRegister ? t('authCreateButton') : t('authSignInButton')}
+              {!busy && <ArrowRight className="h-4 w-4 rtl:rotate-180" />}
             </button>
           </form>
 
