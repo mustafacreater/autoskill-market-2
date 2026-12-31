@@ -4,6 +4,7 @@ import { DashboardLayout } from './layouts/DashboardLayout';
 import { HomePage } from './pages/HomePage';
 import { AuthPage } from './pages/AuthPage';
 import { FindServicesPage } from './pages/FindServicesPage';
+import { CategoryPage } from './pages/CategoryPage';
 import { ComingSoonPage } from './pages/ComingSoonPage';
 import {
   AdminDashboardPage,
@@ -25,6 +26,7 @@ export const router = createBrowserRouter([
     children: [
       { path: '/', element: <HomePage /> },
       { path: 'find', element: <FindServicesPage /> },
+      { path: 'categories/:slug', element: <CategoryPage /> },
       { path: 'coming-soon', element: <ComingSoonPage /> },
       { path: 'sign-in', element: <AuthPage mode="signin" /> },
       { path: 'register', element: <AuthPage mode="register" /> },
@@ -46,14 +48,8 @@ export const router = createBrowserRouter([
         children: [
           { index: true, element: <TechnicianDashboardOverviewPage /> },
           { path: 'jobs', element: <DashboardSectionPage role="technician" section="Jobs" /> },
-          {
-            path: 'profile',
-            element: <ProfileSectionPage role="technician" />,
-          },
-          {
-            path: 'settings',
-            element: <ProfileSettingsPage role="technician" />,
-          },
+          { path: 'profile', element: <ProfileSectionPage role="technician" /> },
+          { path: 'settings', element: <ProfileSettingsPage role="technician" /> },
         ],
       },
       {
