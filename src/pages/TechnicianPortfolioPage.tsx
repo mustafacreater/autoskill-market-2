@@ -106,9 +106,9 @@ export function TechnicianPortfolioPage() {
             {items.map((item) => (
               <article key={item.id} className="overflow-hidden rounded-2xl border border-white/10 bg-navy-900/60">
                 <div className="aspect-[4/3] bg-navy-950">
-                  {item.signedUrl && item.media_type.startsWith('image/') ? (
+                  {item.signedUrl && (item.media_type === 'image' || item.media_type.startsWith('image/')) ? (
                     <img src={item.signedUrl} alt={item.title} loading="lazy" className="h-full w-full object-cover" />
-                  ) : item.signedUrl && item.media_type.startsWith('video/') ? (
+                  ) : item.signedUrl && (item.media_type === 'video' || item.media_type.startsWith('video/')) ? (
                     <video src={item.signedUrl} controls preload="metadata" className="h-full w-full object-contain" aria-label={item.title} />
                   ) : (
                     <div className="flex h-full flex-col items-center justify-center gap-2 text-sm text-navy-400"><ImageIcon className="h-8 w-8" aria-hidden />{t('techPortfolioMediaUnavailable')}</div>
