@@ -16,6 +16,7 @@ import { ProfileSettingsPage } from './pages/ProfileSettingsPage';
 import { CustomerBookingsPage } from './pages/CustomerBookingsPage';
 import { CustomerReviewsPage } from './pages/CustomerReviewsPage';
 import { TechnicianDashboardOverviewPage } from './pages/TechnicianDashboardOverviewPage';
+import { TechnicianJobsPage } from './pages/TechnicianJobsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { RouteErrorPage } from './pages/RouteErrorPage';
 
@@ -47,7 +48,7 @@ export const router = createBrowserRouter([
         element: <DashboardLayout role="technician" />,
         children: [
           { index: true, element: <TechnicianDashboardOverviewPage /> },
-          { path: 'jobs', element: <DashboardSectionPage role="technician" section="Jobs" /> },
+          { path: 'jobs', element: <TechnicianJobsPage /> },
           { path: 'profile', element: <ProfileSectionPage role="technician" /> },
           { path: 'settings', element: <ProfileSettingsPage role="technician" /> },
         ],
