@@ -1,9 +1,11 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowUpRight, CalendarClock, ClipboardList, Settings, ShieldCheck, UserRound, Users, BarChart3 } from 'lucide-react';
+import { ArrowUpRight, CalendarClock, ClipboardList, Settings, ShieldCheck, UserRound, Users, BarChart3, MapPin, Mail, LoaderCircle, AlertCircle } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import type { TranslationKey } from '../lib/i18n';
 import type { DashboardRole } from '../components/layout/DashboardNav';
+import { supabase } from '../lib/supabase';
 
 interface DashboardCard {
   title: TranslationKey;
@@ -36,8 +38,54 @@ const roleTitle: Record<DashboardRole, TranslationKey> = {
   admin: 'dashAdminTitle',
 };
 
+interface CustomerAccountSummary {
+  full_name: string | null;
+  city: string | null;
+  country: string | null;
+  email: string;
+}
+
 export function DashboardHome({ role }: { role: DashboardRole }) {
   const { t, dir } = useLanguage();
+  const [account, setAccount] = useState<CustomerAccountSummary | null>(null);
+  const [accountLoading, setAccountLoading] = useState(role === 'customer');
+  const [accountFailed, setAccountFailed] = useState(false);
+
+  useEffect(() => {
+    if (role !== 'customer') return;
+    let active = true;
+    const loadAccount = async () => {
+      if (!supabase) {
+        if (active) { setAccountFailed(true); setAccountLoading(false); }
+        return;
+      }
+      const { data: userData, error: userError } = await supabase.auth.getUser();
+      if (userError || !userData.user) {
+        if (active) { setAccountFailed(true); setAccountLoading(false); }
+        return;
+      }
+      const { data, error } = await supabase
+        .from('profiles')
+        .select('full_name, city, country')
+        .eq('id', userData.user.id)
+        .single();
+      if (!active) return;
+      if (error || !data) {
+        setAccountFailed(true);
+      } else {
+        setAccount({
+          full_name: data.full_name,
+          city: data.city,
+          country: data.country,
+          email: userData.user.email ?? '',
+        });
+      }
+      setAccountLoading(false);
+    };
+    void loadAccount();
+    return () => { active = false; };
+  }, [role]);
+
   return (
     <div dir={dir} className="space-y-7">
       <section className="relative overflow-hidden rounded-2xl border border-electric-500/20 bg-gradient-to-br from-navy-900 via-navy-900 to-electric-950/50 p-6 sm:p-8">
@@ -48,6 +96,55 @@ export function DashboardHome({ role }: { role: DashboardRole }) {
           <p className="mt-3 max-w-2xl text-sm leading-relaxed text-navy-100 sm:text-base">{t('dashboardWelcome')}</p>
         </div>
       </section>
+
+      {role === 'customer' && (
+        <section className="rounded-2xl border border-white/10 bg-navy-900/60 p-5 sm:p-6" aria-live="polite">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 className="text-base font-semibold text-white">{t('customerAccountTitle')}</h2>
+              <p className="mt-1 text-sm text-navy-300">{t('customerAccountDescription')}</p>
+            </div>
+            <Link to="/dashboard/customer/profile" className="text-sm font-semibold text-electric-400 hover:text-electric-300 focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-400">
+              {t('customerViewProfile')}
+            </Link>
+          </div>
+          {accountLoading ? (
+            <p className="mt-4 flex items-center gap-2 text-sm text-navy-300">
+              <LoaderCircle className="h-4 w-4 animate-spin text-electric-400" aria-hidden />
+              {t('customerAccountLoading')}
+            </p>
+          ) : accountFailed || !account ? (
+            <p role="status" className="mt-4 flex items-center gap-2 text-sm text-navy-300">
+              <AlertCircle className="h-4 w-4 shrink-0 text-warning-400" aria-hidden />
+              {t('customerAccountUnavailable')}
+            </p>
+          ) : (
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="flex min-w-0 items-start gap-3">
+                <UserRound className="mt-0.5 h-4 w-4 shrink-0 text-electric-400" aria-hidden />
+                <div className="min-w-0">
+                  <p className="text-xs text-navy-400">{t('settingsName')}</p>
+                  <p className="mt-1 break-words text-sm font-medium text-white">{account.full_name?.trim() || t('profileNotProvided')}</p>
+                </div>
+              </div>
+              <div className="flex min-w-0 items-start gap-3">
+                <Mail className="mt-0.5 h-4 w-4 shrink-0 text-electric-400" aria-hidden />
+                <div className="min-w-0">
+                  <p className="text-xs text-navy-400">{t('profileEmail')}</p>
+                  <p className="mt-1 break-all text-sm font-medium text-white">{account.email || t('profileNotProvided')}</p>
+                </div>
+              </div>
+              <div className="flex min-w-0 items-start gap-3 sm:col-span-2">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-electric-400" aria-hidden />
+                <div className="min-w-0">
+                  <p className="text-xs text-navy-400">{t('profileLocation')}</p>
+                  <p className="mt-1 text-sm font-medium text-white">{[account.city, account.country].filter(Boolean).join(', ') || t('profileNotProvided')}</p>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
 
       <section className="rounded-xl border border-warning-500/25 bg-warning-500/5 p-4 sm:p-5" aria-live="polite">
         <div className="flex items-start gap-3">
