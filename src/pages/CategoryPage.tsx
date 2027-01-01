@@ -92,8 +92,8 @@ export function CategoryPage() {
   if (!category) return <Navigate to="/find" replace />;
 
   const labels = ar
-    ? { back: 'جميع الفئات', search: 'ابحث عن خدمة أو مقدم خدمة', available: 'متاح', unavailable: 'غير متاح حاليًا', experience: 'سنوات خبرة', reviews: 'تقييم', from: 'يبدأ من', request: 'إنشاء حساب للمتابعة', empty: 'لا توجد خدمات منشورة في هذه الفئة بعد', emptyText: 'ستظهر هنا الخدمات الحقيقية التي ينشرها مقدمو الخدمات بعد تفعيلها.', setup: 'دليل الخدمات غير متصل', setupText: 'تعذر الاتصال بدليل الخدمات. تحقق من إعداد الاتصال ثم حاول مرة أخرى.', noResults: 'لم نعثر على خدمات تطابق بحثك.' }
-    : { back: 'All categories', search: 'Search services or professionals', available: 'Available', unavailable: 'Currently unavailable', experience: 'years experience', reviews: 'reviews', from: 'Starting at', request: 'Create an account to continue', empty: 'No published services in this category yet', emptyText: 'Real services published by professionals will appear here when they are available.', setup: 'Service directory is not connected', setupText: 'We could not connect to the service directory. Check the connection settings and try again.', noResults: 'No services match your search.' };
+    ? { back: 'جميع الفئات', search: 'ابحث عن خدمة أو مقدم خدمة', available: 'متاح', unavailable: 'غير متاح حاليًا', experience: 'سنوات خبرة', reviews: 'تقييم', from: 'يبدأ من', request: 'عرض الملف الشخصي', empty: 'لا توجد خدمات منشورة في هذه الفئة بعد', emptyText: 'ستظهر هنا الخدمات الحقيقية التي ينشرها مقدمو الخدمات بعد تفعيلها.', setup: 'دليل الخدمات غير متصل', setupText: 'تعذر الاتصال بدليل الخدمات. تحقق من إعداد الاتصال ثم حاول مرة أخرى.', noResults: 'لم نعثر على خدمات تطابق بحثك.' }
+    : { back: 'All categories', search: 'Search services or professionals', available: 'Available', unavailable: 'Currently unavailable', experience: 'years experience', reviews: 'reviews', from: 'Starting at', request: 'View profile', empty: 'No published services in this category yet', emptyText: 'Real services published by professionals will appear here when they are available.', setup: 'Service directory is not connected', setupText: 'We could not connect to the service directory. Check the connection settings and try again.', noResults: 'No services match your search.' };
 
   return (
     <main dir={dir} className="mx-auto min-h-[65vh] max-w-7.5xl px-4 py-12 sm:px-6 lg:px-8">
@@ -153,7 +153,7 @@ export function CategoryPage() {
                     {item.starting_price !== null && <><p className="text-xs text-navy-300">{labels.from}</p><p className="mt-1 text-lg font-bold text-white">{Number(item.starting_price).toLocaleString()} {item.service_currency?.trim()}</p></>}
                     <p className={`mt-1 text-xs ${item.is_available ? 'text-emerald-300' : 'text-navy-300'}`}>{item.is_available ? labels.available : labels.unavailable}</p>
                   </div>
-                  <Link to="/register" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-electric-500 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-electric-600">
+                  <Link to={`/technicians/${item.id}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-electric-500 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-electric-600">
                     {labels.request}<ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
                   </Link>
                 </div>
