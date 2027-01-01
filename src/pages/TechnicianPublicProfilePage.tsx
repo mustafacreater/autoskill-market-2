@@ -42,9 +42,10 @@ export function TechnicianPublicProfilePage() {
   useEffect(() => {
     let active = true;
     const load = async () => {
-      if (!supabase || !id) { setStatus('error'); return; }
+      const client = supabase;
+      if (!client || !id) { setStatus('error'); return; }
       setStatus('loading');
-      const { data, error } = await supabase
+      const { data, error } = await client
         .from('marketplace_technicians')
         .select('id, full_name, country, city, headline, bio, years_experience, hourly_or_starting_rate, currency, average_rating, review_count, is_available, avatar_url, cover_url, service_title, starting_price, service_currency, category_slug')
         .eq('id', id);
@@ -54,13 +55,13 @@ export function TechnicianPublicProfilePage() {
       setProfile(technician);
 
       const [reviewResult, portfolioResult] = await Promise.all([
-        supabase.from('reviews').select('id, rating, comment, created_at').eq('technician_id', id).order('created_at', { ascending: false }).limit(20),
-        supabase.from('portfolio_items').select('id, title, description, storage_path, media_type').eq('technician_id', id).order('created_at', { ascending: false }).limit(12),
+        client.from('reviews').select('id, rating, comment, created_at').eq('technician_id', id).order('created_at', { ascending: false }).limit(20),
+        client.from('portfolio_items').select('id, title, description, storage_path, media_type').eq('technician_id', id).order('created_at', { ascending: false }).limit(12),
       ]);
       if (!active) return;
       setReviews((reviewResult.data ?? []) as Review[]);
       const items = await Promise.all((portfolioResult.data ?? []).map(async (item) => {
-        const { data: signed } = await supabase.storage.from('technician-portfolio').createSignedUrl(item.storage_path, 1800);
+        const { data: signed } = await client.storage.from('technician-portfolio').createSignedUrl(item.storage_path, 1800);
         return { id: item.id, title: item.title, description: item.description, media_type: item.media_type, url: signed?.signedUrl ?? null };
       }));
       if (active) {
