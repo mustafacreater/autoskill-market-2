@@ -69,11 +69,17 @@ export function TechnicianJobsPage() {
     if (!supabase || updatingJobId) return;
     setUpdatingJobId(job.id);
     setActionError(null);
+    const { data: authData, error: authError } = await supabase.auth.getUser();
+    if (authError || !authData.user) {
+      setActionError('error');
+      setUpdatingJobId(null);
+      return;
+    }
     const { data, error } = await supabase
       .from('bookings')
       .update({ status: nextStatus })
       .eq('id', job.id)
-      .eq('technician_id', (await supabase.auth.getUser()).data.user?.id ?? '')
+      .eq('technician_id', authData.user.id)
       .eq('status', job.status)
       .select('id, status')
       .maybeSingle();
