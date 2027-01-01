@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CalendarClock, Clock3, CreditCard, MapPin, RefreshCw } from 'lucide-react';
+import { AlertCircle, CalendarClock, CheckCircle2, Clock3, CreditCard, MapPin, RefreshCw, Star } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 
@@ -34,6 +34,11 @@ export function CustomerBookingsPage() {
   const [bookings, setBookings] = useState<CustomerBooking[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [reviewedBookingIds, setReviewedBookingIds] = useState<string[]>([]);
+  const [reviewRatings, setReviewRatings] = useState<Record<string, number>>({});
+  const [reviewComments, setReviewComments] = useState<Record<string, string>>({});
+  const [submittingReviewId, setSubmittingReviewId] = useState<string | null>(null);
+  const [reviewMessages, setReviewMessages] = useState<Record<string, 'success' | 'error'>>({});
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -60,13 +65,51 @@ export function CustomerBookingsPage() {
       setLoading(false);
       return;
     }
+    const { data: reviewRows, error: reviewError } = await supabase
+      .from('reviews')
+      .select('booking_id')
+      .eq('customer_id', userData.user.id);
+    if (reviewError) {
+      setFailed(true);
+      setLoading(false);
+      return;
+    }
     setBookings((data ?? []) as CustomerBooking[]);
+    setReviewedBookingIds((reviewRows ?? []).map((review) => review.booking_id as string));
     setLoading(false);
   }, []);
 
   useEffect(() => {
     void loadBookings();
   }, [loadBookings]);
+
+  const submitReview = async (bookingId: string) => {
+    if (!supabase || submittingReviewId) return;
+    const rating = reviewRatings[bookingId] ?? 5;
+    const comment = (reviewComments[bookingId] ?? '').trim();
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      setReviewMessages((current) => ({ ...current, [bookingId]: 'error' }));
+      return;
+    }
+    setSubmittingReviewId(bookingId);
+    setReviewMessages((current) => {
+      const next = { ...current };
+      delete next[bookingId];
+      return next;
+    });
+    const { error } = await supabase.rpc('add_booking_review', {
+      p_booking_id: bookingId,
+      p_rating: rating,
+      p_comment: comment,
+    });
+    if (error) {
+      setReviewMessages((current) => ({ ...current, [bookingId]: 'error' }));
+    } else {
+      setReviewedBookingIds((current) => [...current, bookingId]);
+      setReviewMessages((current) => ({ ...current, [bookingId]: 'success' }));
+    }
+    setSubmittingReviewId(null);
+  };
 
   const statusLabel = (status: BookingStatus) => {
     const labels: Record<BookingStatus, string> = {
@@ -177,6 +220,37 @@ export function CustomerBookingsPage() {
                   <div><p className="text-xs text-navy-400">{t('customerBookingPayment')}</p><p className="mt-1 text-navy-100">{paymentLabel(booking.payment_status)}</p></div>
                 </div>
               </div>
+              {booking.status === 'completed' && (
+                <div className="mt-5 border-t border-white/10 pt-4">
+                  {reviewedBookingIds.includes(booking.id) ? (
+                    <p className="flex items-center gap-2 text-sm text-success-300"><CheckCircle2 className="h-4 w-4" aria-hidden />{t('customerReviewAlreadySubmitted')}</p>
+                  ) : (
+                    <div className="space-y-3">
+                      <h3 className="text-sm font-semibold text-white">{t('customerReviewWriteTitle')}</h3>
+                      <div>
+                        <p className="mb-2 text-xs text-navy-300">{t('customerReviewRating')}</p>
+                        <div className="flex items-center gap-1" role="group" aria-label={t('customerReviewRating')}>
+                          {[1, 2, 3, 4, 5].map((value) => {
+                            const selected = (reviewRatings[booking.id] ?? 5) >= value;
+                            return (
+                              <button key={value} type="button" disabled={submittingReviewId === booking.id} onClick={() => setReviewRatings((current) => ({ ...current, [booking.id]: value }))} aria-label={`${value} / 5`} aria-pressed={(reviewRatings[booking.id] ?? 5) === value} className="rounded p-1 text-warning-300 transition hover:bg-white/10 disabled:opacity-50">
+                                <Star className={`h-5 w-5 ${selected ? 'fill-current' : ''}`} aria-hidden />
+                              </button>
+                            );
+                          })}
+                        </div>
+                      </div>
+                      <label className="block text-xs text-navy-300" htmlFor={`review-comment-${booking.id}`}>{t('customerReviewComment')}</label>
+                      <textarea id={`review-comment-${booking.id}`} rows={3} maxLength={2000} value={reviewComments[booking.id] ?? ''} onChange={(event) => setReviewComments((current) => ({ ...current, [booking.id]: event.target.value }))} placeholder={t('customerReviewCommentPlaceholder')} disabled={submittingReviewId === booking.id} className="w-full rounded-lg border border-white/15 bg-navy-950/70 px-3 py-2 text-sm text-white placeholder:text-navy-500 focus:border-electric-400 focus:outline-none disabled:opacity-50" />
+                      <button type="button" onClick={() => void submitReview(booking.id)} disabled={submittingReviewId !== null} className="inline-flex min-h-10 items-center justify-center rounded-lg bg-electric-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-electric-400 disabled:cursor-not-allowed disabled:opacity-50">
+                        {submittingReviewId === booking.id ? t('customerReviewSubmitting') : t('customerReviewSubmit')}
+                      </button>
+                      {reviewMessages[booking.id] === 'success' && <p role="status" className="text-sm text-success-300">{t('customerReviewSuccess')}</p>}
+                      {reviewMessages[booking.id] === 'error' && <p role="alert" className="text-sm text-danger-300">{t('customerReviewError')}</p>}
+                    </div>
+                  )}
+                </div>
+              )}
             </article>
           ))}
         </div>
