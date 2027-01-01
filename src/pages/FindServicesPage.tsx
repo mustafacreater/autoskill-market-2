@@ -71,8 +71,8 @@ export function FindServicesPage() {
   }, [listings, query, selected]);
 
   const labels = ar
-    ? { services: 'الخدمات المنشورة', professionals: 'مقدمو الخدمات', available: 'متاح', unavailable: 'غير متاح حاليًا', reviews: 'تقييم', from: 'يبدأ من', request: 'إنشاء حساب للمتابعة', noServices: 'لا توجد خدمات منشورة تطابق بحثك', noServicesText: 'جرّب تغيير كلمات البحث أو اختيار فئة أخرى.', directoryError: 'تعذر تحميل دليل الخدمات', directoryErrorText: 'حدثت مشكلة أثناء تحميل الخدمات. يرجى المحاولة مرة أخرى.' }
-    : { services: 'Published services', professionals: 'Service professionals', available: 'Available', unavailable: 'Currently unavailable', reviews: 'reviews', from: 'Starting at', request: 'Create an account to continue', noServices: 'No published services match your search', noServicesText: 'Try changing your search terms or choosing another category.', directoryError: 'Could not load the service directory', directoryErrorText: 'There was a problem loading services. Please try again.' };
+    ? { services: 'الخدمات المنشورة', professionals: 'مقدمو الخدمات', available: 'متاح', unavailable: 'غير متاح حاليًا', reviews: 'تقييم', from: 'يبدأ من', request: 'عرض الملف الشخصي', noServices: 'لا توجد خدمات منشورة تطابق بحثك', noServicesText: 'جرّب تغيير كلمات البحث أو اختيار فئة أخرى.', directoryError: 'تعذر تحميل دليل الخدمات', directoryErrorText: 'حدثت مشكلة أثناء تحميل الخدمات. يرجى المحاولة مرة أخرى.' }
+    : { services: 'Published services', professionals: 'Service professionals', available: 'Available', unavailable: 'Currently unavailable', reviews: 'reviews', from: 'Starting at', request: 'View profile', noServices: 'No published services match your search', noServicesText: 'Try changing your search terms or choosing another category.', directoryError: 'Could not load the service directory', directoryErrorText: 'There was a problem loading services. Please try again.' };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -151,7 +151,7 @@ export function FindServicesPage() {
               </div>
               <div className="mt-auto mt-5 flex items-end justify-between gap-3 border-t border-white/10 pt-4">
                 <div>{item.starting_price !== null && <><p className="text-xs text-navy-300">{labels.from}</p><p className="mt-1 text-lg font-bold text-white">{Number(item.starting_price).toLocaleString()} {item.service_currency?.trim()}</p></>}<p className={item.is_available ? 'mt-1 text-xs text-emerald-300' : 'mt-1 text-xs text-navy-300'}>{item.is_available ? labels.available : labels.unavailable}</p></div>
-                <Link to="/register" className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-electric-500 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-electric-600">{labels.request}<ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden /></Link>
+                <Link to={`/technicians/${item.id}`} className="inline-flex min-h-10 items-center gap-1.5 rounded-lg bg-electric-500 px-3 py-2 text-xs font-semibold text-white transition-colors hover:bg-electric-600">{labels.request}<ArrowRight className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden /></Link>
               </div>
             </article>)}
           </div>}
