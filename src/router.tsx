@@ -23,6 +23,13 @@ export const router = createBrowserRouter([
         },
       },
       {
+        path: 'technicians/:id',
+        lazy: async () => {
+          const { TechnicianPublicProfilePage } = await import('./pages/TechnicianPublicProfilePage');
+          return { Component: TechnicianPublicProfilePage };
+        },
+      },
+      {
         path: 'categories/:slug',
         lazy: async () => {
           const { CategoryPage } = await import('./pages/CategoryPage');
