@@ -13,7 +13,8 @@ import { Badge } from '../ui/Badge';
 function statusLabelKey(status: BookingStatus): TranslationKey {
   const map: Record<BookingStatus, TranslationKey> = {
     pending: 'statusPending',
-    confirmed: 'statusConfirmed',
+    accepted: 'statusConfirmed',
+    declined: 'statusCancelled',
     in_progress: 'statusInProgress',
     completed: 'statusCompleted',
     cancelled: 'statusCancelled',
@@ -23,7 +24,8 @@ function statusLabelKey(status: BookingStatus): TranslationKey {
 
 const statusTone: Record<BookingStatus, 'neutral' | 'info' | 'success' | 'warning' | 'error'> = {
   pending: 'warning',
-  confirmed: 'info',
+  accepted: 'info',
+  declined: 'error',
   in_progress: 'info',
   completed: 'success',
   cancelled: 'error',
@@ -97,11 +99,10 @@ export function UpcomingBookings({ session, sessionLoading }: UpcomingBookingsPr
                   </span>
                   <div className="min-w-0">
                     <p className="truncate text-sm font-semibold text-white sm:text-base">
-                      {booking.service_type}
+                      {booking.description}
                     </p>
                     <p className="mt-0.5 text-sm text-navy-200">
                       {formatDateTime(booking.scheduled_at, lang)}
-                      {booking.technician && ` · ${booking.technician.full_name}`}
                     </p>
                   </div>
                 </div>
