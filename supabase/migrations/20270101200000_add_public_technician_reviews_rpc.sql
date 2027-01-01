@@ -24,6 +24,15 @@ as $function$
     r.created_at
   from public.reviews as r
   where r.technician_id = p_technician_id
+    and exists (
+      select 1
+      from public.profiles as p
+      join public.technician_services as ts
+        on ts.technician_id = p.id
+      where p.id = p_technician_id
+        and p.role = 'technician'
+        and ts.is_active = true
+    )
   order by r.created_at desc, r.id desc
   limit greatest(1, least(coalesce(p_limit, 20), 50));
 $function$;
