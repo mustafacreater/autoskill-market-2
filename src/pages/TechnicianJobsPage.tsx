@@ -33,6 +33,8 @@ export function TechnicianJobsPage() {
   const [failed, setFailed] = useState(false);
   const [updatingJobId, setUpdatingJobId] = useState<string | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  // Keep booking mutations disabled until the matching database migration has been tested and approved.
+  const bookingActionsEnabled = import.meta.env.VITE_ENABLE_TECHNICIAN_BOOKING_ACTIONS === 'true';
 
   const loadJobs = useCallback(async () => {
     setLoading(true);
@@ -165,7 +167,7 @@ export function TechnicianJobsPage() {
                 <div className="flex items-start gap-2.5 text-sm"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-electric-400" aria-hidden /><div><p className="text-xs text-navy-400">{t('profileLocation')}</p><p className="mt-1 text-navy-100">{[job.city, job.country].filter(Boolean).join(', ') || t('profileNotProvided')}</p></div></div>
                 <div className="flex items-start gap-2.5 text-sm"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-electric-400" aria-hidden /><div><p className="text-xs text-navy-400">{t('customerBookingAmount')}</p><p className="mt-1 text-navy-100">{formatAmount(job.service_amount, job.currency)}</p></div></div>
               </div>
-              {job.status !== 'declined' && job.status !== 'completed' && job.status !== 'cancelled' && (
+              {bookingActionsEnabled && job.status !== 'declined' && job.status !== 'completed' && job.status !== 'cancelled' && (
                 <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">
                   {job.status === 'pending' && <>
                     <button type="button" disabled={updatingJobId !== null} onClick={() => void updateJobStatus(job, 'accepted')} className="min-h-10 rounded-lg bg-electric-500 px-4 py-2 text-sm font-semibold text-white hover:bg-electric-400 disabled:opacity-50">{t('techJobAccept')}</button>
