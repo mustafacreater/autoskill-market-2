@@ -20,7 +20,7 @@ function TechnicianCard({ technician }: { technician: ReturnType<typeof useFeatu
   const { t } = useLanguage();
 
   return (
-    <article className="flex flex-col rounded-xl border border-white/10 bg-navy-900/60 p-5 transition-all hover:border-electric-500/50">
+    <Link to={`/technicians/${technician.id}`} className="flex flex-col rounded-xl border border-white/10 bg-navy-900/60 p-5 transition-all hover:border-electric-500/50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-electric-400">
       <div className="flex items-center gap-3">
         {technician.avatar_url ? (
           <img src={technician.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover ring-2 ring-electric-500/40" />
@@ -65,7 +65,7 @@ function TechnicianCard({ technician }: { technician: ReturnType<typeof useFeatu
           {t('fromPrice')} <span className="font-semibold text-white">{technician.starting_price.toLocaleString()} {technician.service_currency}</span>
         </p>
       )}
-    </article>
+    </Link>
   );
 }
 
