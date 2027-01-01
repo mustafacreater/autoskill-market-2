@@ -1,0 +1,129 @@
+import { useEffect, useState } from 'react';
+import { Link, useParams } from 'react-router-dom';
+import { ArrowLeft, MapPin, Star, BriefcaseBusiness, Image as ImageIcon } from 'lucide-react';
+import { useLanguage } from '../lib/i18n';
+import { supabase } from '../lib/supabase';
+import { LoadingState } from '../components/ui/LoadingState';
+import { ErrorState } from '../components/ui/ErrorState';
+import { EmptyState } from '../components/ui/EmptyState';
+
+interface TechnicianProfile {
+  id: string;
+  full_name: string;
+  country: string | null;
+  city: string | null;
+  headline: string | null;
+  bio: string | null;
+  years_experience: number | null;
+  hourly_or_starting_rate: number | null;
+  currency: string | null;
+  average_rating: number | null;
+  review_count: number | null;
+  is_available: boolean | null;
+  avatar_url: string | null;
+  cover_url: string | null;
+  service_title: string | null;
+  starting_price: number | null;
+  service_currency: string | null;
+  category_slug: string | null;
+}
+interface Review { id: string; rating: number; comment: string | null; created_at: string; }
+interface PortfolioItem { id: string; title: string; description: string | null; media_type: string; url: string | null; }
+
+export function TechnicianPublicProfilePage() {
+  const { id } = useParams<{ id: string }>();
+  const { lang, dir } = useLanguage();
+  const ar = lang === 'ar';
+  const [profile, setProfile] = useState<TechnicianProfile | null>(null);
+  const [reviews, setReviews] = useState<Review[]>([]);
+  const [portfolio, setPortfolio] = useState<PortfolioItem[]>([]);
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+
+  useEffect(() => {
+    let active = true;
+    const load = async () => {
+      if (!supabase || !id) { setStatus('error'); return; }
+      setStatus('loading');
+      const { data, error } = await supabase
+        .from('marketplace_technicians')
+        .select('id, full_name, country, city, headline, bio, years_experience, hourly_or_starting_rate, currency, average_rating, review_count, is_available, avatar_url, cover_url, service_title, starting_price, service_currency, category_slug')
+        .eq('id', id);
+      if (!active) return;
+      if (error || !data || data.length === 0) { setStatus('error'); return; }
+      const technician = data[0] as TechnicianProfile;
+      setProfile(technician);
+
+      const [reviewResult, portfolioResult] = await Promise.all([
+        supabase.from('reviews').select('id, rating, comment, created_at').eq('technician_id', id).order('created_at', { ascending: false }).limit(20),
+        supabase.from('portfolio_items').select('id, title, description, storage_path, media_type').eq('technician_id', id).order('created_at', { ascending: false }).limit(12),
+      ]);
+      if (!active) return;
+      setReviews((reviewResult.data ?? []) as Review[]);
+      const items = await Promise.all((portfolioResult.data ?? []).map(async (item) => {
+        const { data: signed } = await supabase.storage.from('technician-portfolio').createSignedUrl(item.storage_path, 1800);
+        return { id: item.id, title: item.title, description: item.description, media_type: item.media_type, url: signed?.signedUrl ?? null };
+      }));
+      if (active) {
+        setPortfolio(items);
+        setStatus('ready');
+      }
+    };
+    void load();
+    return () => { active = false; };
+  }, [id]);
+
+  const labels = ar
+    ? { back: 'العودة إلى مقدمي الخدمات', experience: 'سنوات الخبرة', available: 'متاح لاستقبال الطلبات', unavailable: 'غير متاح حاليًا', services: 'الخدمات المنشورة', portfolio: 'معرض الأعمال', reviews: 'تقييمات العملاء', noBio: 'لم يضف مقدم الخدمة نبذة بعد.', noPortfolio: 'لم تتم إضافة أعمال إلى المعرض بعد.', noReviews: 'لا توجد تقييمات منشورة بعد.', from: 'يبدأ من' }
+    : { back: 'Back to service professionals', experience: 'years of experience', available: 'Available for requests', unavailable: 'Currently unavailable', services: 'Published services', portfolio: 'Work portfolio', reviews: 'Customer reviews', noBio: 'This professional has not added a biography yet.', noPortfolio: 'No portfolio work has been added yet.', noReviews: 'No published reviews yet.', from: 'Starting at' };
+
+  if (status === 'loading') return <main dir={dir} className="mx-auto max-w-5xl px-4 py-12"><LoadingState label={ar ? 'جارٍ تحميل الملف...' : 'Loading profile...'} /></main>;
+  if (status === 'error' || !profile) return <main dir={dir} className="mx-auto max-w-5xl px-4 py-12"><ErrorState title={ar ? 'تعذر العثور على الملف' : 'Profile unavailable'} message={ar ? 'قد يكون الملف غير موجود أو غير منشور.' : 'This profile may not exist or may no longer be published.'} /></main>;
+
+  const categoryName = profile.category_slug?.split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ');
+  return (
+    <main dir={dir} className="mx-auto min-h-[65vh] max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <Link to="/find" className="inline-flex items-center gap-2 text-sm font-semibold text-electric-400 hover:text-electric-300"><ArrowLeft className="h-4 w-4 rtl:rotate-180" aria-hidden />{labels.back}</Link>
+      <section className="mt-6 overflow-hidden rounded-2xl border border-white/10 bg-navy-900/70">
+        {profile.cover_url && <img src={profile.cover_url} alt="" className="h-44 w-full object-cover sm:h-56" />}
+        <div className="p-5 sm:p-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-start">
+            {profile.avatar_url ? <img src={profile.avatar_url} alt="" className="h-20 w-20 rounded-2xl object-cover ring-2 ring-electric-500/40" /> : <span className="flex h-20 w-20 items-center justify-center rounded-2xl bg-electric-500/15 text-2xl font-bold text-electric-300">{profile.full_name.split(' ').slice(0,2).map((part) => part[0]).join('').toUpperCase()}</span>}
+            <div className="min-w-0 flex-1">
+              <h1 className="text-2xl font-bold text-white sm:text-3xl">{profile.full_name}</h1>
+              {profile.headline && <p className="mt-2 text-base text-navy-100">{profile.headline}</p>}
+              <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-navy-200">
+                {(profile.city || profile.country) && <span className="inline-flex items-center gap-1"><MapPin className="h-4 w-4" aria-hidden />{[profile.city, profile.country].filter(Boolean).join(', ')}</span>}
+                {profile.years_experience !== null && <span className="inline-flex items-center gap-1"><BriefcaseBusiness className="h-4 w-4" aria-hidden />{profile.years_experience} {labels.experience}</span>}
+                {profile.average_rating !== null && <span className="inline-flex items-center gap-1 text-amber-300"><Star className="h-4 w-4 fill-current" aria-hidden />{Number(profile.average_rating).toFixed(1)} ({profile.review_count ?? 0})</span>}
+              </div>
+            </div>
+            <span className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold ${profile.is_available ? 'bg-emerald-500/10 text-emerald-300' : 'bg-white/5 text-navy-300'}`}>{profile.is_available ? labels.available : labels.unavailable}</span>
+          </div>
+          <p className="mt-6 whitespace-pre-line text-sm leading-7 text-navy-100">{profile.bio?.trim() || labels.noBio}</p>
+          {profile.hourly_or_starting_rate !== null && <p className="mt-5 text-sm text-navy-200">{labels.from} <strong className="text-white">{Number(profile.hourly_or_starting_rate).toLocaleString()} {profile.currency?.trim()}</strong></p>}
+          {categoryName && <span className="mt-4 inline-flex rounded-full bg-electric-500/10 px-3 py-1 text-xs font-medium text-electric-300">{categoryName}</span>}
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-bold text-white">{labels.services}</h2>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <article className="rounded-xl border border-white/10 bg-navy-900/60 p-5">
+            <h3 className="font-semibold text-white">{profile.service_title || categoryName || (ar ? 'خدمة مهنية' : 'Professional service')}</h3>
+            {profile.starting_price !== null && <p className="mt-2 text-sm text-navy-200">{labels.from} <strong className="text-white">{Number(profile.starting_price).toLocaleString()} {profile.service_currency?.trim()}</strong></p>}
+          </article>
+        </div>
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-bold text-white">{labels.portfolio}</h2>
+        {portfolio.length === 0 ? <div className="mt-4"><EmptyState title={labels.noPortfolio} description={ar ? 'سيظهر هنا العمل الذي يشاركه مقدم الخدمة.' : 'Work shared by this professional will appear here.'} /></div> : <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">{portfolio.map((item) => <article key={item.id} className="overflow-hidden rounded-xl border border-white/10 bg-navy-900/60">{item.url && item.media_type === 'image' ? <img src={item.url} alt={item.title} className="aspect-video w-full object-cover" /> : <div className="flex aspect-video items-center justify-center bg-navy-800"><ImageIcon className="h-8 w-8 text-navy-400" aria-hidden /></div>}<div className="p-4"><h3 className="font-semibold text-white">{item.title}</h3>{item.description && <p className="mt-2 text-sm text-navy-200">{item.description}</p>}</div></article>)}</div>}
+      </section>
+
+      <section className="mt-10">
+        <h2 className="text-xl font-bold text-white">{labels.reviews}</h2>
+        {reviews.length === 0 ? <div className="mt-4"><EmptyState title={labels.noReviews} description={ar ? 'ستظهر التقييمات بعد نشرها.' : 'Customer feedback will appear here when published.'} /></div> : <div className="mt-4 space-y-3">{reviews.map((review) => <article key={review.id} className="rounded-xl border border-white/10 bg-navy-900/60 p-5"><div className="flex items-center gap-1 text-amber-300"><Star className="h-4 w-4 fill-current" aria-hidden />{review.rating}/5</div>{review.comment && <p className="mt-3 text-sm leading-6 text-navy-100">{review.comment}</p>}<p className="mt-3 text-xs text-navy-400">{new Intl.DateTimeFormat(ar ? 'ar' : 'en', { dateStyle: 'medium' }).format(new Date(review.created_at))}</p></article>)}</div>}
+      </section>
+    </main>
+  );
+}
