@@ -36,7 +36,8 @@ begin
      or new.payment_status is distinct from old.payment_status
      or new.payment_provider is distinct from old.payment_provider
      or new.payment_reference is distinct from old.payment_reference
-     or new.created_at is distinct from old.created_at then
+     or new.created_at is distinct from old.created_at
+     or new.updated_at is distinct from old.updated_at then
     raise exception 'Protected booking fields cannot be changed'
       using errcode = '42501';
   end if;
@@ -53,6 +54,8 @@ begin
     end if;
   end if;
 
+  -- The database, not the client, owns the modification timestamp.
+  new.updated_at := now();
   return new;
 end;
 $function$;
