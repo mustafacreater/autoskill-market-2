@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { AlertCircle, CalendarClock, Clock3, MapPin, RefreshCw } from 'lucide-react';
+import { AlertCircle, CalendarClock, CheckCircle2, Clock3, MapPin, RefreshCw } from 'lucide-react';
 import { useLanguage } from '../lib/i18n';
 import { supabase } from '../lib/supabase';
 
@@ -31,6 +31,8 @@ export function TechnicianJobsPage() {
   const [jobs, setJobs] = useState<TechnicianJob[]>([]);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
+  const [updatingJobId, setUpdatingJobId] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<string | null>(null);
 
   const loadJobs = useCallback(async () => {
     setLoading(true);
@@ -62,6 +64,28 @@ export function TechnicianJobsPage() {
   }, []);
 
   useEffect(() => { void loadJobs(); }, [loadJobs]);
+
+  const updateJobStatus = async (job: TechnicianJob, nextStatus: BookingStatus) => {
+    if (!supabase || updatingJobId) return;
+    setUpdatingJobId(job.id);
+    setActionError(null);
+    const { data, error } = await supabase
+      .from('bookings')
+      .update({ status: nextStatus })
+      .eq('id', job.id)
+      .eq('technician_id', (await supabase.auth.getUser()).data.user?.id ?? '')
+      .eq('status', job.status)
+      .select('id, status')
+      .maybeSingle();
+    if (error) {
+      setActionError('error');
+    } else if (!data) {
+      setActionError('conflict');
+    } else {
+      setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: data.status as BookingStatus } : item));
+    }
+    setUpdatingJobId(null);
+  };
 
   const statusLabel = (status: BookingStatus) => {
     const labels: Record<BookingStatus, string> = {
@@ -123,6 +147,7 @@ export function TechnicianJobsPage() {
       ) : (
         <div className="mt-8 space-y-4">
           <p className="text-xs text-navy-400">{t('techJobsRecentNote')}</p>
+          {actionError && <p role="alert" className="rounded-lg border border-danger-500/25 bg-danger-500/5 p-3 text-sm text-danger-300">{t(actionError === 'conflict' ? 'techJobActionConflict' : 'techJobActionError')}</p>}
           {jobs.map((job) => (
             <article key={job.id} className="rounded-2xl border border-white/10 bg-navy-900/60 p-5 sm:p-6">
               <div className="flex flex-wrap items-start justify-between gap-3">
@@ -134,6 +159,16 @@ export function TechnicianJobsPage() {
                 <div className="flex items-start gap-2.5 text-sm"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-electric-400" aria-hidden /><div><p className="text-xs text-navy-400">{t('profileLocation')}</p><p className="mt-1 text-navy-100">{[job.city, job.country].filter(Boolean).join(', ') || t('profileNotProvided')}</p></div></div>
                 <div className="flex items-start gap-2.5 text-sm"><Clock3 className="mt-0.5 h-4 w-4 shrink-0 text-electric-400" aria-hidden /><div><p className="text-xs text-navy-400">{t('customerBookingAmount')}</p><p className="mt-1 text-navy-100">{formatAmount(job.service_amount, job.currency)}</p></div></div>
               </div>
+              {job.status !== 'declined' && job.status !== 'completed' && job.status !== 'cancelled' && (
+                <div className="mt-5 flex flex-wrap gap-2 border-t border-white/10 pt-4">
+                  {job.status === 'pending' && <>
+                    <button type="button" disabled={updatingJobId !== null} onClick={() => void updateJobStatus(job, 'accepted')} className="min-h-10 rounded-lg bg-electric-500 px-4 py-2 text-sm font-semibold text-white hover:bg-electric-400 disabled:opacity-50">{t('techJobAccept')}</button>
+                    <button type="button" disabled={updatingJobId !== null} onClick={() => void updateJobStatus(job, 'declined')} className="min-h-10 rounded-lg border border-danger-500/40 px-4 py-2 text-sm font-semibold text-danger-300 hover:bg-danger-500/10 disabled:opacity-50">{t('techJobDecline')}</button>
+                  </>}
+                  {job.status === 'accepted' && <button type="button" disabled={updatingJobId !== null} onClick={() => void updateJobStatus(job, 'in_progress')} className="min-h-10 rounded-lg bg-electric-500 px-4 py-2 text-sm font-semibold text-white hover:bg-electric-400 disabled:opacity-50">{t('techJobStart')}</button>}
+                  {job.status === 'in_progress' && <button type="button" disabled={updatingJobId !== null} onClick={() => void updateJobStatus(job, 'completed')} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-success-600 px-4 py-2 text-sm font-semibold text-white hover:bg-success-500 disabled:opacity-50"><CheckCircle2 className="h-4 w-4" aria-hidden />{t('techJobComplete')}</button>}
+                </div>
+              )}
             </article>
           ))}
         </div>
