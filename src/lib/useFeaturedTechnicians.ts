@@ -11,22 +11,24 @@ export interface Technician {
   rating: number | null;
   review_count: number;
   avatar_url: string | null;
+  starting_price: number | null;
+  service_currency: string | null;
 }
 
 export function useFeaturedTechnicians(limit = 6) {
   const [technicians, setTechnicians] = useState<Technician[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'unconfigured'>('loading');
 
   const load = useCallback(() => {
     if (!supabase) {
-      setStatus('error');
+      setStatus('unconfigured');
       return;
     }
 
     setStatus('loading');
     supabase
       .from('marketplace_technicians')
-      .select('id, full_name, headline, city, country, average_rating, review_count, avatar_url, category_slug, is_available')
+      .select('id, full_name, headline, city, country, average_rating, review_count, avatar_url, category_slug, is_available, starting_price, service_currency')
       .eq('is_available', true)
       .order('average_rating', { ascending: false })
       .limit(limit * 4)
@@ -60,6 +62,8 @@ export function useFeaturedTechnicians(limit = 6) {
             rating: row.average_rating === null ? null : Number(row.average_rating),
             review_count: row.review_count ?? 0,
             avatar_url: row.avatar_url,
+            starting_price: row.starting_price === null ? null : Number(row.starting_price),
+            service_currency: row.service_currency,
           });
         }
 
