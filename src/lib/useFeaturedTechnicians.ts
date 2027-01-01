@@ -10,29 +10,26 @@ export interface Technician {
   country: string | null;
   rating: number | null;
   review_count: number;
-  verified: boolean;
   avatar_url: string | null;
-  starting_price: number | null;
-  service_currency: string | null;
 }
 
 export function useFeaturedTechnicians(limit = 6) {
   const [technicians, setTechnicians] = useState<Technician[]>([]);
-  const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'unconfigured'>('loading');
+  const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading');
 
   const load = useCallback(() => {
     if (!supabase) {
-      setStatus('unconfigured');
+      setStatus('error');
       return;
     }
 
     setStatus('loading');
     supabase
       .from('marketplace_technicians')
-      .select('id, full_name, headline, city, country, average_rating, review_count, is_available, service_title, starting_price, service_currency, avatar_url')
+      .select('id, full_name, headline, city, country, average_rating, review_count, avatar_url, category_slug, is_available')
       .eq('is_available', true)
-      .order('average_rating', { ascending: false, nullsFirst: false })
-      .limit(limit)
+      .order('average_rating', { ascending: false })
+      .limit(limit * 4)
       .then(({ data, error }) => {
         if (error) {
           setStatus('error');
@@ -41,22 +38,28 @@ export function useFeaturedTechnicians(limit = 6) {
 
         const unique = new Map<string, Technician>();
         for (const row of data ?? []) {
-          if (!row.id || unique.has(row.id)) continue;
+          const category = row.category_slug
+            ? String(row.category_slug).split('-').map((part) => part.charAt(0).toUpperCase() + part.slice(1)).join(' ')
+            : null;
+
+          const existing = unique.get(row.id);
+          if (existing) {
+            if (category && !existing.specialities.includes(category)) {
+              existing.specialities.push(category);
+            }
+            continue;
+          }
+
           unique.set(row.id, {
             id: row.id,
-            full_name: row.full_name ?? 'Service professional',
+            full_name: row.full_name,
             headline: row.headline,
-            specialities: row.service_title ? [row.service_title] : [],
+            specialities: category ? [category] : [],
             city: row.city,
             country: row.country,
             rating: row.average_rating === null ? null : Number(row.average_rating),
             review_count: row.review_count ?? 0,
-            // The public directory view does not expose verification status.
-            // Do not display a verification badge without an authoritative field.
-            verified: false,
             avatar_url: row.avatar_url,
-            starting_price: row.starting_price === null ? null : Number(row.starting_price),
-            service_currency: row.service_currency?.trim() ?? null,
           });
         }
 
