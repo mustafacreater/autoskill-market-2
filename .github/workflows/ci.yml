@@ -1,4 +1,4 @@
-name: Frontend CI
+name: Frontend and Database Security CI
 
 on:
   push:
@@ -27,3 +27,39 @@ jobs:
         run: npm ci
       - name: Type-check and build
         run: npm run build
+
+  database-security:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: autoskill_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d autoskill_security_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Create disposable security-test fixture
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -f tests/sql/security_fixture.sql
+      - name: Apply branch security migrations to disposable database
+        env:
+          PGPASSWORD: postgres
+        run: |
+          psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101190000_harden_technician_booking_status.sql
+          psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -c "CREATE TRIGGER bookings_guard_updates BEFORE UPDATE ON public.bookings FOR EACH ROW EXECUTE FUNCTION public.guard_booking_updates();"
+          psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101200000_add_public_technician_reviews_rpc.sql
+          psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270102100000_public_technician_profile_permissions.sql
+      - name: Run role-based RLS and booking assertions
+        env:
+          PGPASSWORD: postgres
+        run: psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -f tests/sql/security_assertions.sql
