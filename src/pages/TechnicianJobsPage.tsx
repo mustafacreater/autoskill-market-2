@@ -71,28 +71,33 @@ export function TechnicianJobsPage() {
     if (!supabase || updatingJobId) return;
     setUpdatingJobId(job.id);
     setActionError(null);
-    const { data: authData, error: authError } = await supabase.auth.getUser();
-    if (authError || !authData.user) {
+    try {
+      const { data: authData, error: authError } = await supabase.auth.getUser();
+      if (authError || !authData.user) {
+        setActionError('error');
+        return;
+      }
+      const { data, error } = await supabase
+        .from('bookings')
+        .update({ status: nextStatus })
+        .eq('id', job.id)
+        .eq('technician_id', authData.user.id)
+        .eq('status', job.status)
+        .select('id, status')
+        .maybeSingle();
+      if (error) {
+        setActionError('error');
+      } else if (!data) {
+        setActionError('conflict');
+        await loadJobs();
+      } else {
+        setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: data.status as BookingStatus } : item));
+      }
+    } catch {
       setActionError('error');
+    } finally {
       setUpdatingJobId(null);
-      return;
     }
-    const { data, error } = await supabase
-      .from('bookings')
-      .update({ status: nextStatus })
-      .eq('id', job.id)
-      .eq('technician_id', authData.user.id)
-      .eq('status', job.status)
-      .select('id, status')
-      .maybeSingle();
-    if (error) {
-      setActionError('error');
-    } else if (!data) {
-      setActionError('conflict');
-    } else {
-      setJobs((current) => current.map((item) => item.id === job.id ? { ...item, status: data.status as BookingStatus } : item));
-    }
-    setUpdatingJobId(null);
   };
 
   const statusLabel = (status: BookingStatus) => {
