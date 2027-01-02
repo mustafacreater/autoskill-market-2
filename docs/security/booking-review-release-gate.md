@@ -162,3 +162,19 @@ A read-only check of the live project confirmed these additional details:
 Decision: do not add anonymous grants to `portfolio_items` yet. First design a narrow public read interface (preferably a SECURITY DEFINER RPC with a fixed empty search_path and an explicit active-technician/public-service predicate) or add an explicit publication model with matching RLS. Review the Storage policy dependency and test anonymous signed-URL creation and object reads. For services, decide whether a narrow RPC/view is preferable to column-level grants; if grants are chosen, include `id`, `description`, and `created_at` and verify the active-service RLS predicate with a genuinely anonymous client.
 
 These are audit findings and design constraints only. No live grants, policies, functions, migrations, or Storage settings were changed.
+
+
+## Public profile permission design review (2027-01-02)
+
+A read-only aggregate check of the live project found 6 portfolio rows. All 6 belong to profiles whose role is `technician`, but only 1 row belongs to a technician who currently has at least one active service. The `technician-portfolio` Storage bucket is private (`public=false`).
+
+This confirms that simply granting anonymous SELECT on the portfolio table while retaining the current unconditional public SELECT policy would expose metadata for all 6 rows, including rows belonging to technicians who are not currently represented by an active public service. That is broader than the public marketplace listing.
+
+### Candidate policy/grant design — not applied
+
+- For `technician_services`, keep the existing active-service RLS predicate and grant anonymous SELECT only on the exact columns the public page needs: `id`, `title`, `description`, `starting_price`, `currency`, `technician_id`, `is_active`, and `created_at`. The latter two extra fields support the existing filter/order and should be confirmed as required by the PostgREST query planner. Keep every other service column unavailable to anon.
+- For `portfolio_items`, do not grant access while the unconditional public policy remains. Replace that policy only after a reviewed migration with a predicate requiring the owning profile to have role `technician` and at least one active `technician_services` row, matching the public marketplace visibility rule. Then grant anon SELECT only on `id`, `technician_id`, `title`, `description`, `storage_path`, `media_type`, and `created_at`, which are the fields required by the current page and Storage policy.
+- Keep the bucket private. Preserve owner/admin access and technician-only upload/update/delete rules. The public Storage SELECT policy must be tested against the same active-technician visibility condition; a metadata policy alone does not prove that signed URL creation or object download works.
+- Test anonymous and authenticated sessions separately, including an inactive technician, a technician with no active services, and private verification objects. Confirm that only intended public portfolio objects can be signed/read and that private documents remain denied.
+
+The candidate service grants and portfolio policy change have not been applied or tested. No migration file was created because there is no local Supabase migration workspace available in this session; do not hand-invent a migration timestamp or apply SQL to the live project. A proper migration should be generated in the project workspace, reviewed, and tested in a disposable database before production approval.
