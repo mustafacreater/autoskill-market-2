@@ -54,8 +54,6 @@ ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 GRANT USAGE ON SCHEMA public, auth TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
 GRANT SELECT (id, role) ON public.profiles TO anon, authenticated;
-GRANT SELECT ON public.technician_services TO anon, authenticated;
-GRANT SELECT ON public.portfolio_items TO anon, authenticated;
 GRANT SELECT ON public.reviews TO authenticated;
 
 CREATE POLICY "Public technician service read" ON public.technician_services
