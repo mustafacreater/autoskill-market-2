@@ -34,25 +34,25 @@ security definer
 set search_path = ''
 as $function$
 declare
-  event_status text;
+  v_event_status text;
 begin
   if TG_OP = 'INSERT' then
-    event_status := new.status::text;
+    v_event_status := new.status::text;
   elsif old.status is distinct from new.status then
-    event_status := new.status::text;
+    v_event_status := new.status::text;
   else
     return new;
   end if;
 
-  if event_status not in ('pending','accepted','declined','in_progress','completed','cancelled') then
+  if v_event_status not in ('pending','accepted','declined','in_progress','completed','cancelled') then
     return new;
   end if;
 
   insert into public.booking_email_outbox (
     booking_id, event_status, recipient_user_id, recipient_role
   ) values
-    (new.id, event_status, new.customer_id, 'customer'),
-    (new.id, event_status, new.technician_id, 'technician')
+    (new.id, v_event_status, new.customer_id, 'customer'),
+    (new.id, v_event_status, new.technician_id, 'technician')
   on conflict (booking_id, event_status, recipient_user_id) do nothing;
 
   return new;
