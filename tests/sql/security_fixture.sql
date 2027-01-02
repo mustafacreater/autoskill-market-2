@@ -34,6 +34,7 @@ CREATE TABLE public.portfolio_items (
   description text,
   storage_path text NOT NULL,
   media_type text NOT NULL DEFAULT 'image',
+  private_notes text,
   created_at timestamptz NOT NULL DEFAULT now()
 );
 CREATE TABLE public.reviews (
@@ -60,6 +61,7 @@ GRANT USAGE ON SCHEMA public, auth TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
 GRANT SELECT (id, role) ON public.profiles TO anon, authenticated;
 GRANT SELECT ON public.reviews TO authenticated;
+GRANT INSERT, UPDATE, DELETE ON public.portfolio_items TO authenticated;
 
 CREATE POLICY "Public technician service read" ON public.technician_services
   FOR SELECT TO anon, authenticated
