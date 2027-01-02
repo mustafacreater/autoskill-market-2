@@ -40,6 +40,15 @@ SELECT public.test_assert(
 );
 RESET ROLE;
 
+-- Authenticated customers can read only reviews they own.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+SELECT public.test_assert(
+  (SELECT count(id) = 1 FROM public.reviews),
+  'customer can read only their own review'
+);
+RESET ROLE;
+
 -- Booking status trigger: valid forward transitions pass; invalid transitions and protected fields fail.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
@@ -73,6 +82,11 @@ SELECT public.test_assert(
   (SELECT count(*)=0 FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
   'other technician cannot read assigned booking'
 );
+UPDATE public.bookings SET status='declined' WHERE id='40000000-0000-0000-0000-000000000001';
 RESET ROLE;
+SELECT public.test_assert(
+  (SELECT status='accepted' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
+  'other technician cannot change an assigned booking'
+);
 
 ROLLBACK;
