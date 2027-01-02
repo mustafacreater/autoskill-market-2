@@ -82,14 +82,14 @@ SELECT public.test_assert(
   (SELECT status='completed' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
   'in_progress to completed transition should pass'
 );
-DO $test$$
+DO $test$
 BEGIN
   BEGIN
     UPDATE public.bookings SET service_amount=1 WHERE id='40000000-0000-0000-0000-000000000002';
     RAISE EXCEPTION 'TEST FAILED: changing service_amount must be rejected';
   EXCEPTION WHEN insufficient_privilege THEN NULL;
   END;
-END $$;
+END $test$;
 RESET ROLE;
 
 -- A different technician is rejected by row-level security.
