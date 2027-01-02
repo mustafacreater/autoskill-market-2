@@ -53,6 +53,39 @@ SELECT public.test_assert(
 );
 RESET ROLE;
 
+-- Customers can read only their own bookings and cannot directly update them.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',true);
+SELECT public.test_assert(
+  (SELECT count(*) = 2 FROM public.bookings),
+  'customer can read only their own bookings'
+);
+SELECT public.test_assert(
+  (SELECT count(*) = 0 FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000003'),
+  'customer cannot read another customer booking'
+);
+UPDATE public.bookings SET status='cancelled'
+WHERE id='40000000-0000-0000-0000-000000000001';
+UPDATE public.bookings SET status='cancelled'
+WHERE id='40000000-0000-0000-0000-000000000003';
+RESET ROLE;
+SELECT public.test_assert(
+  (SELECT status='pending' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
+  'customer cannot directly update own booking status'
+);
+SELECT public.test_assert(
+  (SELECT status='pending' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000003'),
+  'customer cannot update another customer booking'
+);
+
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',true);
+SELECT public.test_assert(
+  (SELECT count(*) = 1 FROM public.bookings),
+  'second customer can read their own booking only'
+);
+RESET ROLE;
+
 -- Booking status trigger: valid forward transitions pass; invalid transitions and protected fields fail.
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
@@ -102,7 +135,7 @@ SELECT public.test_assert(
 UPDATE public.bookings SET status='declined' WHERE id='40000000-0000-0000-0000-000000000001';
 RESET ROLE;
 SELECT public.test_assert(
-  (SELECT status='accepted' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
+  (SELECT status='completed' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
   'other technician cannot change an assigned booking'
 );
 
