@@ -27,6 +27,12 @@ jobs:
         run: npm ci
       - name: Test customer and technician booking workflow contracts
         run: npm run test:workflows
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Type-check booking email Edge Function
+        run: deno check supabase/functions/booking-email-webhook/index.ts
       - name: Type-check and build
         run: npm run build
 
