@@ -6,11 +6,11 @@ BEGIN;
 SET LOCAL ROLE anon;
 SELECT set_config('request.jwt.claim.sub','',true);
 SELECT public.test_assert(
-  (SELECT count(*) = 1 FROM public.portfolio_items),
+  (SELECT count(id) = 1 FROM public.portfolio_items),
   'anon must see only active-service technician portfolio'
 );
 SELECT public.test_assert(
-  (SELECT count(*) = 1 FROM public.technician_services),
+  (SELECT count(id) = 1 FROM public.technician_services),
   'anon must see only active services'
 );
 SELECT public.test_assert(
@@ -31,11 +31,11 @@ RESET ROLE;
 SET LOCAL ROLE authenticated;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
 SELECT public.test_assert(
-  (SELECT count(*) = 1 FROM public.portfolio_items WHERE technician_id = auth.uid()),
+  (SELECT count(id) = 1 FROM public.portfolio_items WHERE technician_id = auth.uid()),
   'technician can read own portfolio'
 );
 SELECT public.test_assert(
-  (SELECT count(*) = 0 FROM public.portfolio_items WHERE technician_id = '00000000-0000-0000-0000-000000000003'),
+  (SELECT count(id) = 0 FROM public.portfolio_items WHERE technician_id = '00000000-0000-0000-0000-000000000003'),
   'technician cannot read another technician portfolio'
 );
 RESET ROLE;
