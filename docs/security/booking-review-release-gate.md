@@ -177,7 +177,7 @@ This confirms that simply granting anonymous SELECT on the portfolio table while
 - Keep the bucket private. Preserve owner/admin access and technician-only upload/update/delete rules. The public Storage SELECT policy must be tested against the same active-technician visibility condition; a metadata policy alone does not prove that signed URL creation or object download works.
 - Test anonymous and authenticated sessions separately, including an inactive technician, a technician with no active services, and private verification objects. Confirm that only intended public portfolio objects can be signed/read and that private documents remain denied.
 
-The candidate service grants and portfolio policy change have not been applied or tested. No migration file was created because there is no local Supabase migration workspace available in this session; do not hand-invent a migration timestamp or apply SQL to the live project. A proper migration should be generated in the project workspace, reviewed, and tested in a disposable database before production approval.
+The candidate service grants and portfolio policy change were not applied or tested during this audit. A feature-branch migration draft was subsequently added; see the section below. It must be validated in a disposable database before production approval.
 
 
 ## Public technician profile permission migration draft (2027-01-02)
