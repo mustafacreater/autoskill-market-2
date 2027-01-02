@@ -17,7 +17,9 @@ SELECT public.test_assert(
 );
 SELECT public.test_assert(
   has_column_privilege('anon','public.technician_services','starting_price','SELECT')
-  AND NOT has_table_privilege('anon','public.technician_services','INSERT,UPDATE,DELETE'),
+  AND NOT has_table_privilege('anon','public.technician_services','INSERT')
+  AND NOT has_table_privilege('anon','public.technician_services','UPDATE')
+  AND NOT has_table_privilege('anon','public.technician_services','DELETE'),
   'anonymous users can read service fields but cannot modify services'
 );
 SELECT public.test_assert(
