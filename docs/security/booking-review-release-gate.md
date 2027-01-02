@@ -223,3 +223,19 @@ The existing authenticated portfolio management policy is permissive and owner/a
 Supabase security advisors also reported warnings for three intentionally callable SECURITY DEFINER functions (`add_booking_review`, `create_booking`, and `is_admin`) plus disabled leaked-password protection. These are separate existing-project findings; no changes were made. Review each function's authorization and intended caller before considering any permission change, and consider enabling leaked-password protection through the Auth dashboard after reviewing its user impact.
 
 Status: read-only audit only. No production policy, grant, function, storage, or Auth setting was changed.
+
+
+## Frontend query and current permission alignment (2027-01-02)
+
+Reviewed `src/pages/TechnicianPublicProfilePage.tsx` against the proposed grants:
+
+- The profile page selects the technician directory view fields, then queries active services with `id, title, description, starting_price, currency`, filters by `technician_id` and `is_active`, and orders by `created_at`. The migration grants those service columns and dependencies.
+- The portfolio query selects `id, title, description, storage_path, media_type`, filters by `technician_id`, and orders by `created_at`. The migration grants the exact metadata and filter/order columns.
+- Portfolio images are loaded through anonymous-client `createSignedUrl` calls against the private `technician-portfolio` bucket. The browser code handles a missing signed URL by showing the portfolio placeholder, but this is not a substitute for testing actual Storage authorization.
+- Public review RPC errors are already handled as an unavailable state; the live database still needs the public-review migration before reviews can appear.
+
+Read-only live privilege checks confirmed that `anon` currently has SELECT on `profiles.id/role` and the `technician_services` policy lookup columns used by the proposed policy. The `marketplace_technicians` view is `security_invoker=true` and has anonymous SELECT. Anonymous SELECT on `portfolio_items` metadata is currently absent, which is the specific gap the draft migration addresses.
+
+CI status: GitHub Actions `Frontend CI` for commit `17e963a6af9b505057f30a53b5aee00af6599c61` completed successfully (run 19). The workflow runs `npm ci` and `npm run build` (TypeScript build + Vite build); it does not run lint or browser/database integration tests.
+
+Remaining validation is explicitly not complete: no disposable PostgreSQL/Supabase database was provisioned because that would incur charges; no live migration was applied; no real anonymous/authenticated Storage requests were made; and no role-based browser integration tests were run. Do not mark the database security gate as passed based on CI alone.
