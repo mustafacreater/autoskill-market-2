@@ -131,6 +131,17 @@ INSERT INTO public.reviews
  (id, technician_id, customer_id, booking_id, rating, comment) VALUES
  ('30000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','40000000-0000-0000-0000-000000000001',5,'Good repair'),
  ('30000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000005','40000000-0000-0000-0000-000000000002',4,'Another customer review');
+
+-- More than the public RPC maximum, to verify server-side limit clamping.
+INSERT INTO public.reviews
+  (id, technician_id, customer_id, booking_id, rating, comment)
+SELECT gen_random_uuid(),
+       '00000000-0000-0000-0000-000000000002',
+       '00000000-0000-0000-0000-000000000005',
+       gen_random_uuid(),
+       5,
+       'Limit test review ' || n
+FROM generate_series(1,55) AS n;
 INSERT INTO public.bookings
  (id, customer_id, technician_id, service_id, scheduled_at) VALUES
  ('40000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001',now()+interval '1 day'),
