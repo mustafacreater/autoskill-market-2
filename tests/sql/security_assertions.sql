@@ -61,14 +61,27 @@ SELECT public.test_assert(
   (SELECT status='accepted' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
   'pending to accepted transition should pass'
 );
-DO $$
+DO $
 BEGIN
   BEGIN
     UPDATE public.bookings SET status='completed' WHERE id='40000000-0000-0000-0000-000000000001';
     RAISE EXCEPTION 'TEST FAILED: accepted to completed must be rejected';
   EXCEPTION WHEN check_violation THEN NULL;
   END;
-END $$;
+END $;
+
+UPDATE public.bookings SET status='in_progress'
+WHERE id='40000000-0000-0000-0000-000000000001';
+SELECT public.test_assert(
+  (SELECT status='in_progress' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
+  'accepted to in_progress transition should pass'
+);
+UPDATE public.bookings SET status='completed'
+WHERE id='40000000-0000-0000-0000-000000000001';
+SELECT public.test_assert(
+  (SELECT status='completed' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
+  'in_progress to completed transition should pass'
+);
 DO $$
 BEGIN
   BEGIN
