@@ -10,6 +10,17 @@ SELECT public.test_assert(
   'anon must see only active-service technician portfolio'
 );
 SELECT public.test_assert(
+  has_column_privilege('anon','public.portfolio_items','storage_path','SELECT')
+  AND has_column_privilege('anon','public.portfolio_items','title','SELECT')
+  AND NOT has_column_privilege('anon','public.portfolio_items','private_notes','SELECT'),
+  'anonymous portfolio access is limited to explicitly granted metadata columns'
+);
+SELECT public.test_assert(
+  has_column_privilege('anon','public.technician_services','starting_price','SELECT')
+  AND NOT has_table_privilege('anon','public.technician_services','INSERT,UPDATE,DELETE'),
+  'anonymous users can read service fields but cannot modify services'
+);
+SELECT public.test_assert(
   (SELECT count(id) = 1 FROM public.technician_services),
   'anon must see only active services'
 );
@@ -42,7 +53,30 @@ SELECT public.test_assert(
   (SELECT count(id) = 0 FROM public.portfolio_items WHERE technician_id = '00000000-0000-0000-0000-000000000003'),
   'technician cannot read another technician portfolio'
 );
+UPDATE public.portfolio_items SET title='Updated own work'
+WHERE id='20000000-0000-0000-0000-000000000001';
+SELECT public.test_assert(
+  (SELECT title='Updated own work' FROM public.portfolio_items WHERE id='20000000-0000-0000-0000-000000000001'),
+  'technician can update own portfolio metadata'
+);
+INSERT INTO public.portfolio_items (technician_id,title,storage_path)
+VALUES (auth.uid(),'Temporary own item','tech-2/temp.jpg');
+SELECT public.test_assert(
+  (SELECT count(*)=2 FROM public.portfolio_items WHERE technician_id=auth.uid()),
+  'technician can add own portfolio item'
+);
+DELETE FROM public.portfolio_items WHERE storage_path='tech-2/temp.jpg';
+SELECT public.test_assert(
+  (SELECT count(*)=1 FROM public.portfolio_items WHERE technician_id=auth.uid()),
+  'technician can delete own portfolio item'
+);
+UPDATE public.portfolio_items SET title='Tampered other work'
+WHERE id='20000000-0000-0000-0000-000000000002';
 RESET ROLE;
+SELECT public.test_assert(
+  (SELECT title='Hidden work' FROM public.portfolio_items WHERE id='20000000-0000-0000-0000-000000000002'),
+  'technician cannot modify another technician portfolio'
+);
 
 -- Authenticated customers can read only reviews they own.
 SET LOCAL ROLE authenticated;
