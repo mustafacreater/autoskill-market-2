@@ -239,3 +239,37 @@ Read-only live privilege checks confirmed that `anon` currently has SELECT on `p
 CI status: GitHub Actions `Frontend CI` for commit `17e963a6af9b505057f30a53b5aee00af6599c61` completed successfully (run 19). The workflow runs `npm ci` and `npm run build` (TypeScript build + Vite build); it does not run lint or browser/database integration tests.
 
 Remaining validation is explicitly not complete: no disposable PostgreSQL/Supabase database was provisioned because that would incur charges; no live migration was applied; no real anonymous/authenticated Storage requests were made; and no role-based browser integration tests were run. Do not mark the database security gate as passed based on CI alone.
+
+## Follow-up static security review (2027-01-02)
+
+The latest public-profile reliability change is committed separately. GitHub Actions
+Frontend CI for commit `f5b007f01a309434e52ed720a4c0490610ddda7d` completed
+successfully (run 21). This workflow runs the frontend install/build checks only;
+it is not a database, RLS, Storage, or browser integration test.
+
+A further source review of the branch migrations identified release questions
+that must remain explicit:
+
+- `get_public_technician_reviews` is a SECURITY DEFINER SQL function with an
+  empty search_path, fully qualified application tables, a bounded result limit,
+  and explicit execute grants to anon/authenticated. Runtime tests still need
+  to verify the returned rows are only intended public reviews, and that no
+  underlying review-table access is granted.
+- The booking status trigger migration permits pending → accepted/declined,
+  accepted → in_progress, and in_progress → completed (plus the admin override).
+  It does not implement customer cancellation or the proposed cancellation-fee
+  schedule. Do not describe customer cancellation as implemented, and do not
+  enable booking actions on the assumption that cancellation policy is complete.
+- The trigger is a feature-branch draft. Its behavior with actual table triggers,
+  RLS policies, concurrent updates, and existing timestamp automation remains
+  unverified in a disposable database.
+- The original legacy technicians/bookings migration creates a separate,
+  owner-scoped booking schema. It must not be treated as equivalent to the
+  current marketplace bookings workflow without confirming which schema is
+  active and which frontend routes still use it.
+
+No database migration was applied, no production permissions or functions were
+changed, and no paid test environment was created. Required release evidence
+still includes role-based RLS tests, anonymous and authenticated Storage tests,
+review visibility tests, booking transition/cancellation tests, and concurrency
+tests against a disposable PostgreSQL/Supabase environment.
