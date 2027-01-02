@@ -119,8 +119,10 @@ Deno.serve(async (request: Request) => {
     .select('id, customer_id, technician_id, description, scheduled_at, city, country, currency, service_amount, status')
     .eq('id', row.booking_id)
     .maybeSingle();
-  if (bookingError || !booking || booking.status !== row.event_status) {
-    return await fail('Booking no longer matches this email event', 409);
+  // Do not compare the booking's current status with this event: the booking may
+  // advance again before an asynchronous webhook processes an older outbox row.
+  if (bookingError || !booking) {
+    return await fail('Booking for this email event is unavailable', 404);
   }
 
   const expectedRecipient = row.recipient_role === 'customer' ? booking.customer_id : booking.technician_id;
