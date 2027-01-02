@@ -18,8 +18,12 @@ SELECT public.test_assert(
   'anon must not read the underlying reviews table'
 );
 SELECT public.test_assert(
-  (SELECT count(*) = 1 FROM public.get_public_technician_reviews('00000000-0000-0000-0000-000000000002', 20)),
+  (SELECT count(*) = 20 FROM public.get_public_technician_reviews('00000000-0000-0000-0000-000000000002', 20)),
   'public review RPC returns reviews for active technician'
+);
+SELECT public.test_assert(
+  (SELECT count(*) = 50 FROM public.get_public_technician_reviews('00000000-0000-0000-0000-000000000002', 100)),
+  'public review RPC clamps requested limit to 50'
 );
 SELECT public.test_assert(
   (SELECT count(*) = 0 FROM public.get_public_technician_reviews('00000000-0000-0000-0000-000000000003', 20)),
