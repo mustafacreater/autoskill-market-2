@@ -65,6 +65,20 @@ export const router = createBrowserRouter([
         },
       },
       {
+        path: 'forgot-password',
+        lazy: async () => {
+          const { PasswordRecoveryPage } = await import('./pages/PasswordRecoveryPage');
+          return { Component: () => <PasswordRecoveryPage mode="request" /> };
+        },
+      },
+      {
+        path: 'reset-password',
+        lazy: async () => {
+          const { PasswordRecoveryPage } = await import('./pages/PasswordRecoveryPage');
+          return { Component: () => <PasswordRecoveryPage mode="reset" /> };
+        },
+      },
+      {
         path: 'register',
         lazy: async () => {
           const { AuthPage } = await import('./pages/AuthPage');
