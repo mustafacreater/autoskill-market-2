@@ -51,6 +51,11 @@ ALTER TABLE public.technician_services ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.portfolio_items ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.reviews ENABLE ROW LEVEL SECURITY;
 
+-- Baseline public role lookup used by the portfolio visibility predicate.
+CREATE POLICY "Public technician role lookup" ON public.profiles
+  FOR SELECT TO anon, authenticated
+  USING (role = 'technician');
+
 GRANT USAGE ON SCHEMA public, auth TO anon, authenticated;
 GRANT EXECUTE ON FUNCTION auth.uid() TO anon, authenticated;
 GRANT SELECT (id, role) ON public.profiles TO anon, authenticated;
