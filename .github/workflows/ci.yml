@@ -61,6 +61,7 @@ jobs:
           psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -c "CREATE TRIGGER bookings_guard_updates BEFORE UPDATE ON public.bookings FOR EACH ROW EXECUTE FUNCTION public.guard_booking_updates();"
           psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270101200000_add_public_technician_reviews_rpc.sql
           psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270102100000_public_technician_profile_permissions.sql
+          psql -h localhost -U postgres -d autoskill_security_test -v ON_ERROR_STOP=1 -f supabase/migrations/20270102120000_booking_email_outbox.sql
       - name: Run role-based RLS and booking assertions
         env:
           PGPASSWORD: postgres
