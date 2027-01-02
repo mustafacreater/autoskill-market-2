@@ -181,7 +181,7 @@ export function AuthPage({ mode }: { mode: AuthMode }) {
               </div>
             )}
 
-            {!isRegister && <div className="flex justify-end"><span className="text-xs text-navy-300">{t('authForgotPasswordSoon')}</span></div>}
+            {!isRegister && <div className="flex justify-end"><Link to="/forgot-password" className="text-xs font-semibold text-electric-300 hover:text-electric-200">{t('authForgotPassword')}</Link></div>}
 
             <button type="submit" disabled={busy} className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-electric-500 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-electric-950/30 transition hover:bg-electric-600 disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-electric-300">
               {busy && <LoaderCircle className="h-4 w-4 animate-spin" />}
