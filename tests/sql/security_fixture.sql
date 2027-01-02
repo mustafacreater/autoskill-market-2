@@ -96,6 +96,9 @@ CREATE TABLE public.bookings (
 );
 ALTER TABLE public.bookings ENABLE ROW LEVEL SECURITY;
 GRANT SELECT, UPDATE ON public.bookings TO authenticated;
+CREATE POLICY "Assigned technician can read booking" ON public.bookings
+  FOR SELECT TO authenticated
+  USING (auth.uid() = technician_id);
 CREATE POLICY "Assigned technician can update booking" ON public.bookings
   FOR UPDATE TO authenticated
   USING (auth.uid() = technician_id)
