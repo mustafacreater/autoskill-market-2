@@ -116,13 +116,42 @@ SELECT public.test_assert(
   'in_progress to completed transition should pass'
 );
 DO $test$
+DECLARE
+  statement text;
+  protected_updates text[] := ARRAY[
+    'UPDATE public.bookings SET id=''40000000-0000-0000-0000-000000000099'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET customer_id=''00000000-0000-0000-0000-000000000005'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET technician_id=''00000000-0000-0000-0000-000000000003'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET service_id=''10000000-0000-0000-0000-000000000002'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET description=''tampered'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET scheduled_at=now()+interval ''9 days'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET country=''XX'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET city=''Tampered'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET currency=''USD'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET service_amount=1 WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET commission_rate=0.2 WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET platform_fee=1 WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET technician_amount=1 WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET payment_status=''paid'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET payment_provider=''tampered'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET payment_reference=''tampered'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET created_at=now()-interval ''1 year'' WHERE id=''40000000-0000-0000-0000-000000000002''',
+    'UPDATE public.bookings SET updated_at=now()+interval ''1 day'' WHERE id=''40000000-0000-0000-0000-000000000002'''
+  ];
 BEGIN
-  BEGIN
-    UPDATE public.bookings SET service_amount=1 WHERE id='40000000-0000-0000-0000-000000000002';
-    RAISE EXCEPTION 'TEST FAILED: changing service_amount must be rejected';
-  EXCEPTION WHEN insufficient_privilege THEN NULL;
-  END;
+  FOREACH statement IN ARRAY protected_updates LOOP
+    BEGIN
+      EXECUTE statement;
+      RAISE EXCEPTION 'TEST FAILED: protected booking update was accepted: %', statement;
+    EXCEPTION WHEN insufficient_privilege THEN
+      NULL;
+    END;
+  END LOOP;
 END $test$;
+SELECT public.test_assert(
+  (SELECT status='pending' AND service_amount=100 FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000002'),
+  'all protected-field update attempts leave the booking unchanged'
+);
 RESET ROLE;
 
 -- A different technician is rejected by row-level security.
