@@ -99,6 +99,9 @@ GRANT SELECT, UPDATE ON public.bookings TO authenticated;
 CREATE POLICY "Assigned technician can read booking" ON public.bookings
   FOR SELECT TO authenticated
   USING (auth.uid() = technician_id);
+CREATE POLICY "Customer can read own booking" ON public.bookings
+  FOR SELECT TO authenticated
+  USING (auth.uid() = customer_id);
 CREATE POLICY "Assigned technician can update booking" ON public.bookings
   FOR UPDATE TO authenticated
   USING (auth.uid() = technician_id)
@@ -145,7 +148,8 @@ FROM generate_series(1,55) AS n;
 INSERT INTO public.bookings
  (id, customer_id, technician_id, service_id, scheduled_at) VALUES
  ('40000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001',now()+interval '1 day'),
- ('40000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001',now()+interval '2 days');
+ ('40000000-0000-0000-0000-000000000002','00000000-0000-0000-0000-000000000001','00000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001',now()+interval '2 days'),
+ ('40000000-0000-0000-0000-000000000003','00000000-0000-0000-0000-000000000005','00000000-0000-0000-0000-000000000002','10000000-0000-0000-0000-000000000001',now()+interval '3 days');
 
 CREATE OR REPLACE FUNCTION public.test_assert(ok boolean, message text)
 RETURNS void LANGUAGE plpgsql AS $$
