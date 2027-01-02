@@ -47,8 +47,65 @@ Use separate seeded customer, technician, admin, and unrelated customer identiti
 7. Successful submission updates the technician's average_rating and review_count consistently with the reviews table.
 8. Client roles cannot directly insert, update, or delete review rows.
 
+## Anonymous public profile data access
+
+The live schema inspection found that RLS policies do not by themselves provide the required SQL SELECT privileges. The `marketplace_technicians` view is configured with `security_invoker=true`, and its selected base columns have anonymous column-level SELECT grants. However, anonymous users do not have SELECT on `portfolio_items` or on the `technician_services.description` column requested by the public profile page.
+
+Before release, test the public profile with a genuinely anonymous client (not an authenticated browser session):
+
+- The technician profile view returns only intended public fields; private verification and account fields remain unavailable.
+- Active service rows can be read, including the public service description used by the UI.
+- Portfolio metadata can be read only for publicly published portfolio items and only for the fields needed by the profile page.
+- Portfolio object access is limited to the intended public portfolio/profile images; private verification documents and unrelated storage objects remain inaccessible.
+- Missing SQL grants or RLS denial produces an unavailable/error state, never a false empty-state message.
+- Any proposed grant is column-scoped where practical and is reviewed together with the relevant RLS policy. Do not grant broad access to private profile or document fields.
+
+No live grants or policies have been changed as part of this audit.
+
 ## Public review read RPC tests
 
+The feature branch adds `public.get_public_technician_reviews(uuid, integer)`, returning only `id`, `rating`, `comment`, and `created_at`. The function is SECURITY DEFINER with an empty search path, and its migration revokes default/public execution before granting EXECUTE to `anon` and `authenticated`. The migration is not applied to the live database.
+
+In a disposable database, verify:
+
+- Anonymous and authenticated visitors can call the RPC for a technician who has at least one active service.
+- The RPC returns no reviews for an account whose profile role is not `technician`.
+- The RPC returns no reviews for a technician with no active service.
+- The requested limit is clamped to 1–50; null uses the default of 20.
+- Results are ordered newest first, with a deterministic id tie-breaker.
+- Only the four declared public fields are returned; customer_id, booking_id, private booking details, email, and profile identity are not exposed.
+- Unrelated private review rows cannot be enumerated through the public interface.
+- Direct anonymous SELECT on the base `reviews` table remains denied.
+- Customers can still read their own review history through the existing authenticated/RLS path.
+- Admin access remains consistent with the existing admin workflow.
+
+Do not grant anon SELECT on the base reviews table or broaden base-table RLS as a shortcut.
+
+## Frontend acceptance tests
+
+- Technician job controls are hidden unless `VITE_ENABLE_TECHNICIAN_BOOKING_ACTIONS=true`; keep this flag unset/false until the matching database migration is tested and approved.
+- When enabled in a test environment, controls expose only transitions allowed by the database state machine.
+- UI handles stale status, permission denied, and network errors without optimistic false success.
+- Customer sees a review form only for completed bookings with no existing review.
+- Review form submits only through `add_booking_review`; it never inserts into `reviews` directly.
+- After successful submission, the booking is no longer offered for review and the review appears in the customer's history.
+- Public technician profile uses `get_public_technician_reviews` and shows an unavailable/error state if the RPC fails; it must not silently claim there are no reviews when the request failed.
+- English and Arabic labels, validation, loading, and error states are present.
+- Refreshing the page preserves server truth; no local/demo review or booking data is introduced.
+
+## Rollout order
+
+1. Run schema and migration checks in a disposable PostgreSQL/Supabase environment.
+2. Run all booking transition and protected-field tests.
+3. Run review submission RPC, duplicate, ownership, rating, aggregate, and direct-write tests.
+4. Run public review RPC privilege, visibility, field-exposure, and limit tests.
+5. Run frontend typecheck, lint, build, and role-based end-to-end tests.
+6. Present migration and test evidence for review.
+7. Request explicit approval before applying any migration to the live Supabase project. Request separate approval before production deployment.
+
+## Explicit exclusions
+
+This release gate does not implement customer cancellation fees, payment capture/refunds, payouts, messaging, or verification-document uploads. Verification documents require a dedicated private storage design and must not be placed in the public portfolio storage flow.
 The feature branch adds `public.get_public_technician_reviews(uuid, integer)`, returning only `id`, `rating`, `comment`, and `created_at`. The function is SECURITY DEFINER with an empty search path, and its migration revokes default/public execution before granting EXECUTE to `anon` and `authenticated`. The migration is not applied to the live database.
 
 In a disposable database, verify:
