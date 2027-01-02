@@ -273,3 +273,35 @@ changed, and no paid test environment was created. Required release evidence
 still includes role-based RLS tests, anonymous and authenticated Storage tests,
 review visibility tests, booking transition/cancellation tests, and concurrency
 tests against a disposable PostgreSQL/Supabase environment.
+
+## Live SECURITY DEFINER function review (read-only, 2027-01-02)
+
+A read-only catalog inspection of the production project confirmed the following
+functions are SECURITY DEFINER and have an empty configured search_path:
+
+- `public.create_booking`: EXECUTE is granted to `authenticated` and the owner
+  role `postgres`. The function checks `auth.uid()`, rejects unauthenticated
+  calls and self-booking, verifies the technician and active service, and
+  calculates the authoritative service amount/fee in the database. This is an
+  intentional authenticated RPC endpoint; its advisor warning is not by itself
+  evidence of an exploitable issue.
+- `public.add_booking_review`: EXECUTE is granted to `authenticated` and
+  `postgres`. The function checks `auth.uid()`, requires the caller to own a
+  completed booking, validates rating range, and inserts a review. This is also
+  an intentional authenticated RPC endpoint; runtime abuse and concurrency
+  tests remain required.
+- `public.is_admin`: EXECUTE is granted to `authenticated` and `postgres`.
+  Its body checks the current caller's own profile role using `auth.uid()`;
+  it does not accept a target user ID. The advisory is therefore expected for
+  this helper, but direct RPC behavior and its use inside RLS/triggers should
+  still be covered by tests.
+
+The current Supabase security issues report also flags leaked-password
+protection as disabled. This is an Auth dashboard setting, not a database
+migration. It remains a recommended hardening item for the project owner to
+review and enable after considering the user sign-in impact.
+
+No function grants, function definitions, Auth settings, or production data
+were changed during this inspection. These findings document the current
+production state; they do not certify runtime behavior or replace the required
+role-based integration tests.
