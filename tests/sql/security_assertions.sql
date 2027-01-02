@@ -204,4 +204,31 @@ SELECT public.test_assert(
   'other technician cannot change an assigned booking'
 );
 
+-- Booking email events are created only for committed booking inserts/status changes.
+SELECT public.test_assert(
+  (SELECT count(*) = 6 FROM public.booking_email_outbox WHERE booking_id='40000000-0000-0000-0000-000000000001'),
+  'each of the three valid booking status events creates one customer and one technician email'
+);
+SELECT public.test_assert(
+  (SELECT count(*) = 3 FROM public.booking_email_outbox WHERE booking_id='40000000-0000-0000-0000-000000000001' AND recipient_role='customer')
+  AND (SELECT count(*) = 3 FROM public.booking_email_outbox WHERE booking_id='40000000-0000-0000-0000-000000000001' AND recipient_role='technician'),
+  'booking email events are created for both booking parties'
+);
+SELECT public.test_assert(
+  NOT has_table_privilege('anon','public.booking_email_outbox','SELECT')
+  AND NOT has_table_privilege('authenticated','public.booking_email_outbox','SELECT')
+  AND NOT has_table_privilege('anon','public.booking_email_outbox','UPDATE')
+  AND NOT has_table_privilege('authenticated','public.booking_email_outbox','UPDATE'),
+  'booking email outbox is not accessible through the Data API to public or signed-in users'
+);
+SELECT public.test_assert(
+  (SELECT relrowsecurity FROM pg_class WHERE oid='public.booking_email_outbox'::regclass),
+  'booking email outbox has row level security enabled'
+);
+SELECT public.test_assert(
+  has_table_privilege('service_role','public.booking_email_outbox','SELECT')
+  AND has_table_privilege('service_role','public.booking_email_outbox','UPDATE'),
+  'only the server service role receives outbox processing privileges'
+);
+
 ROLLBACK;
