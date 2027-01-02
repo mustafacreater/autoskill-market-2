@@ -205,3 +205,21 @@ The draft:
 10. Run frontend typecheck, lint, production build, and role-based browser tests against the disposable environment.
 
 Status: draft only. The migration has not been applied to any database, has not been executed in a disposable database, and is not approved for production. The existing Storage policy is expected to inherit the portfolio row restriction through its `EXISTS` query, but signed URL creation and object reads must be verified rather than assumed.
+
+
+## Storage policy follow-up audit (2027-01-02)
+
+A read-only inspection of the live `storage.objects` policies confirmed:
+
+- The public portfolio-object SELECT policy is scoped to bucket `technician-portfolio` and requires a matching `portfolio_items.storage_path = storage.objects.name` row.
+- The public profile/cover-image SELECT policy is separately scoped to the same bucket and matches `avatar_url` or `cover_url` from `marketplace_technicians`.
+- Authenticated owner/admin portfolio-file reads are separately scoped to the technician's own folder or admin role. Technician upload, update, and delete policies are folder-scoped.
+- The bucket remains private (`public=false`).
+
+The proposed portfolio RLS restriction should therefore constrain the public portfolio-object policy's `EXISTS` lookup when evaluated as the requesting role, while the profile/cover-image policy remains a separate path. This is a policy-definition inspection, not proof that signed URL creation or object downloads succeed. Those must still be tested with genuinely anonymous and authenticated clients after applying the migration to a disposable database. Also test that private verification documents do not match either public policy.
+
+The existing authenticated portfolio management policy is permissive and owner/admin-scoped; the proposed new SELECT policy is also permissive. PostgreSQL combines applicable permissive policies with OR, so the new public visibility condition does not itself remove the existing owner's/admin's policy path. Verify this with owner, other-technician, and admin test identities before release.
+
+Supabase security advisors also reported warnings for three intentionally callable SECURITY DEFINER functions (`add_booking_review`, `create_booking`, and `is_admin`) plus disabled leaked-password protection. These are separate existing-project findings; no changes were made. Review each function's authorization and intended caller before considering any permission change, and consider enabling leaked-password protection through the Auth dashboard after reviewing its user impact.
+
+Status: read-only audit only. No production policy, grant, function, storage, or Auth setting was changed.
