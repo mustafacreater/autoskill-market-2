@@ -148,3 +148,17 @@ Do not grant anon SELECT on the base reviews table or broaden base-table RLS as 
 ## Explicit exclusions
 
 This release gate does not implement customer cancellation fees, payment capture/refunds, payouts, messaging, or verification-document uploads. Verification documents require a dedicated private storage design and must not be placed in the public portfolio storage flow.
+
+
+## Follow-up permission audit (2027-01-02)
+
+A read-only check of the live project confirmed these additional details:
+
+- The public profile service query selects `id`, `title`, `description`, `starting_price`, and `currency`, then orders by `created_at`. Anonymous SELECT is currently missing for `id`, `description`, and `created_at` on `technician_services`. Granting only the two selected fields would still leave the ordering dependency unaddressed.
+- Every column on `portfolio_items` currently lacks anonymous SELECT, including the page's selected metadata and its `created_at` ordering column.
+- The existing `portfolio_items` SELECT policy applies to `public` with an unconditional `true` predicate. The table has no publication/visibility column. Therefore, adding anonymous table SELECT grants as a quick fix would make every row covered by that policy publicly readable, not just items for an active, publicly listed technician.
+- The frontend also requests signed portfolio-object URLs. SQL metadata visibility and Storage object visibility must be tested together; do not assume the existing Storage policy is sufficient merely because it exists.
+
+Decision: do not add anonymous grants to `portfolio_items` yet. First design a narrow public read interface (preferably a SECURITY DEFINER RPC with a fixed empty search_path and an explicit active-technician/public-service predicate) or add an explicit publication model with matching RLS. Review the Storage policy dependency and test anonymous signed-URL creation and object reads. For services, decide whether a narrow RPC/view is preferable to column-level grants; if grants are chosen, include `id`, `description`, and `created_at` and verify the active-service RLS predicate with a genuinely anonymous client.
+
+These are audit findings and design constraints only. No live grants, policies, functions, migrations, or Storage settings were changed.
