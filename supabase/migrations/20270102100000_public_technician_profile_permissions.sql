@@ -6,6 +6,10 @@
 -- and ordering. Existing active-service RLS remains the visibility boundary.
 grant select (id, title, description, starting_price, currency, technician_id, is_active, created_at)
   on table public.technician_services to anon;
+-- Authenticated profile viewers also need these columns for the portfolio policy
+-- predicate; RLS still limits visible service rows to active services.
+grant select (id, title, description, starting_price, currency, technician_id, is_active, created_at)
+  on table public.technician_services to authenticated;
 
 -- Remove the unconditional public portfolio policy before granting narrow read access.
 -- The separate authenticated owner/admin ALL policy remains in place. PostgreSQL
@@ -35,14 +39,14 @@ create policy "Public can read active technician portfolio"
 -- These are the only portfolio metadata fields used by the public profile and
 -- by the existing Storage SELECT policy's lookup of storage_path.
 grant select (id, technician_id, title, description, storage_path, media_type, created_at)
-  on table public.portfolio_items to anon;
+  on table public.portfolio_items to anon, authenticated;
 
 -- Rollback (manual, only after reviewing the consequences):
 -- drop policy if exists "Public can read active technician portfolio" on public.portfolio_items;
 -- revoke select (id, title, description, starting_price, currency, technician_id, is_active, created_at)
---   on table public.technician_services from anon;
+--   on table public.technician_services from anon, authenticated;
 -- revoke select (id, technician_id, title, description, storage_path, media_type, created_at)
---   on table public.portfolio_items from anon;
+--   on table public.portfolio_items from anon, authenticated;
 -- IMPORTANT: Do not restore the former unconditional "Portfolio is publicly readable"
 -- policy. Removing this migration's policy intentionally leaves portfolio data
 -- unavailable to anonymous users until a safer replacement policy is installed.
