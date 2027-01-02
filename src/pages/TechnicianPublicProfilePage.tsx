@@ -28,7 +28,7 @@ interface TechnicianProfile {
 interface TechnicianService {
   id: string;
   title: string;
-  description: string;
+  description: string | null;
   starting_price: number | string;
   currency: string;
 }
@@ -62,37 +62,59 @@ export function TechnicianPublicProfilePage() {
       const client = supabase;
       if (!client || !id) { setStatus('error'); return; }
       setStatus('loading');
-      const { data, error } = await client
-        .from('marketplace_technicians')
-        .select('id, full_name, country, city, headline, bio, years_experience, hourly_or_starting_rate, currency, average_rating, review_count, is_available, avatar_url, cover_url, category_slug')
-        .eq('id', id);
-      if (!active) return;
-      if (error || !data || data.length === 0) { setStatus('error'); return; }
-      const technician = data[0] as TechnicianProfile;
-      setProfile(technician);
-      setCity(technician.city ?? '');
-      setCountry(technician.country ?? '');
+      try {
+        const { data, error } = await client
+          .from('marketplace_technicians')
+          .select('id, full_name, country, city, headline, bio, years_experience, hourly_or_starting_rate, currency, average_rating, review_count, is_available, avatar_url, cover_url, category_slug')
+          .eq('id', id);
+        if (!active) return;
+        if (error || !data || data.length === 0) { setStatus('error'); return; }
+        const technician = data[0] as TechnicianProfile;
+        setProfile(technician);
+        setCity(technician.city ?? '');
+        setCountry(technician.country ?? '');
 
-      const [serviceResult, reviewResult, portfolioResult] = await Promise.all([
-        client.from('technician_services').select('id, title, description, starting_price, currency').eq('technician_id', id).eq('is_active', true).order('created_at', { ascending: true }),
-        client.rpc('get_public_technician_reviews', { p_technician_id: id, p_limit: 20 }),
-        client.from('portfolio_items').select('id, title, description, storage_path, media_type').eq('technician_id', id).order('created_at', { ascending: false }).limit(12),
-      ]);
-      if (!active) return;
-      setServicesUnavailable(Boolean(serviceResult.error));
-      const activeServices = (serviceResult.data ?? []) as TechnicianService[];
-      setServices(activeServices);
-      setSelectedService(activeServices[0]?.id ?? '');
-      setReviewsUnavailable(Boolean(reviewResult.error));
-      setReviews((reviewResult.data ?? []) as Review[]);
-      setPortfolioUnavailable(Boolean(portfolioResult.error));
-      const items = await Promise.all((portfolioResult.data ?? []).map(async (item) => {
-        const { data: signed } = await client.storage.from('technician-portfolio').createSignedUrl(item.storage_path, 1800);
-        return { id: item.id, title: item.title, description: item.description, media_type: item.media_type, url: signed?.signedUrl ?? null };
-      }));
-      if (active) {
-        setPortfolio(items);
-        setStatus('ready');
+        const [serviceResult, reviewResult, portfolioResult] = await Promise.all([
+          client.from('technician_services').select('id, title, description, starting_price, currency').eq('technician_id', id).eq('is_active', true).order('created_at', { ascending: true }),
+          client.rpc('get_public_technician_reviews', { p_technician_id: id, p_limit: 20 }),
+          client.from('portfolio_items').select('id, title, description, storage_path, media_type').eq('technician_id', id).order('created_at', { ascending: false }).limit(12),
+        ]);
+        if (!active) return;
+        setServicesUnavailable(Boolean(serviceResult.error));
+        const activeServices = (serviceResult.data ?? []) as TechnicianService[];
+        setServices(activeServices);
+        setSelectedService(activeServices[0]?.id ?? '');
+        setReviewsUnavailable(Boolean(reviewResult.error));
+        setReviews((reviewResult.data ?? []) as Review[]);
+        setPortfolioUnavailable(Boolean(portfolioResult.error));
+        const items = await Promise.all((portfolioResult.data ?? []).map(async (item) => {
+          try {
+            const { data: signed, error: signedError } = await client.storage
+              .from('technician-portfolio')
+              .createSignedUrl(item.storage_path, 1800);
+            return {
+              id: item.id,
+              title: item.title,
+              description: item.description,
+              media_type: item.media_type,
+              url: signedError ? null : signed?.signedUrl ?? null,
+            };
+          } catch {
+            return {
+              id: item.id,
+              title: item.title,
+              description: item.description,
+              media_type: item.media_type,
+              url: null,
+            };
+          }
+        }));
+        if (active) {
+          setPortfolio(items);
+          setStatus('ready');
+        }
+      } catch {
+        if (active) setStatus('error');
       }
     };
     void load();
