@@ -97,18 +97,30 @@ export function CustomerBookingsPage() {
       delete next[bookingId];
       return next;
     });
-    const { error } = await supabase.rpc('add_booking_review', {
-      p_booking_id: bookingId,
-      p_rating: rating,
-      p_comment: comment,
-    });
-    if (error) {
+    try {
+      const { error } = await supabase.rpc('add_booking_review', {
+        p_booking_id: bookingId,
+        p_rating: rating,
+        p_comment: comment,
+      });
+      if (error) {
+        // The unique booking_id constraint is the server-side protection against duplicate reviews.
+        // If another tab/device submitted first, refresh the server-backed review state.
+        if (error.code === '23505') {
+          await loadBookings();
+        } else {
+          setReviewMessages((current) => ({ ...current, [bookingId]: 'error' }));
+        }
+      } else {
+        setReviewedBookingIds((current) => current.includes(bookingId) ? current : [...current, bookingId]);
+        setReviewMessages((current) => ({ ...current, [bookingId]: 'success' }));
+      }
+    } catch {
+      // Network/runtime failures must not leave the submit control permanently busy.
       setReviewMessages((current) => ({ ...current, [bookingId]: 'error' }));
-    } else {
-      setReviewedBookingIds((current) => [...current, bookingId]);
-      setReviewMessages((current) => ({ ...current, [bookingId]: 'success' }));
+    } finally {
+      setSubmittingReviewId(null);
     }
-    setSubmittingReviewId(null);
   };
 
   const statusLabel = (status: BookingStatus) => {
