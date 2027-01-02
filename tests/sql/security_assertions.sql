@@ -1,0 +1,78 @@
+-- Role-based assertions against the exact branch migration files.
+\set ON_ERROR_STOP on
+BEGIN;
+
+-- Anonymous users see only portfolio metadata for technicians with an active service.
+SET LOCAL ROLE anon;
+SELECT set_config('request.jwt.claim.sub','',true);
+SELECT public.test_assert(
+  (SELECT count(*) = 1 FROM public.portfolio_items),
+  'anon must see only active-service technician portfolio'
+);
+SELECT public.test_assert(
+  (SELECT count(*) = 1 FROM public.technician_services),
+  'anon must see only active services'
+);
+SELECT public.test_assert(
+  NOT has_table_privilege('anon','public.reviews','SELECT'),
+  'anon must not read the underlying reviews table'
+);
+SELECT public.test_assert(
+  (SELECT count(*) = 1 FROM public.get_public_technician_reviews('00000000-0000-0000-0000-000000000002', 20)) = 1,
+  'public review RPC returns reviews for active technician'
+);
+SELECT public.test_assert(
+  (SELECT count(*) = 0 FROM public.get_public_technician_reviews('00000000-0000-0000-0000-000000000003', 20)),
+  'public review RPC hides technicians without active services'
+);
+RESET ROLE;
+
+-- Authenticated technician retains owner access, but not another technician's data.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+SELECT public.test_assert(
+  (SELECT count(*) = 1 FROM public.portfolio_items WHERE technician_id = auth.uid()),
+  'technician can read own portfolio'
+);
+SELECT public.test_assert(
+  (SELECT count(*) = 0 FROM public.portfolio_items WHERE technician_id = '00000000-0000-0000-0000-000000000003'),
+  'technician cannot read another technician portfolio'
+);
+RESET ROLE;
+
+-- Booking status trigger: valid forward transitions pass; invalid transitions and protected fields fail.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',true);
+UPDATE public.bookings SET status='accepted' WHERE id='40000000-0000-0000-0000-000000000001';
+SELECT public.test_assert(
+  (SELECT status='accepted' FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
+  'pending to accepted transition should pass'
+);
+DO $$
+BEGIN
+  BEGIN
+    UPDATE public.bookings SET status='completed' WHERE id='40000000-0000-0000-0000-000000000001';
+    RAISE EXCEPTION 'TEST FAILED: accepted to completed must be rejected';
+  EXCEPTION WHEN check_violation THEN NULL;
+  END;
+END $$;
+DO $$
+BEGIN
+  BEGIN
+    UPDATE public.bookings SET service_amount=1 WHERE id='40000000-0000-0000-0000-000000000002';
+    RAISE EXCEPTION 'TEST FAILED: changing service_amount must be rejected';
+  EXCEPTION WHEN insufficient_privilege THEN NULL;
+  END;
+END $$;
+RESET ROLE;
+
+-- A different technician is rejected by row-level security.
+SET LOCAL ROLE authenticated;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',true);
+SELECT public.test_assert(
+  (SELECT count(*)=0 FROM public.bookings WHERE id='40000000-0000-0000-0000-000000000001'),
+  'other technician cannot read assigned booking'
+);
+RESET ROLE;
+
+ROLLBACK;
