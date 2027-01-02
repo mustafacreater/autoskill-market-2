@@ -25,6 +25,8 @@ jobs:
           cache: npm
       - name: Install dependencies
         run: npm ci
+      - name: Test customer and technician booking workflow contracts
+        run: npm run test:workflows
       - name: Type-check and build
         run: npm run build
 
