@@ -178,3 +178,30 @@ This confirms that simply granting anonymous SELECT on the portfolio table while
 - Test anonymous and authenticated sessions separately, including an inactive technician, a technician with no active services, and private verification objects. Confirm that only intended public portfolio objects can be signed/read and that private documents remain denied.
 
 The candidate service grants and portfolio policy change have not been applied or tested. No migration file was created because there is no local Supabase migration workspace available in this session; do not hand-invent a migration timestamp or apply SQL to the live project. A proper migration should be generated in the project workspace, reviewed, and tested in a disposable database before production approval.
+
+
+## Public technician profile permission migration draft (2027-01-02)
+
+Feature-branch migration: `supabase/migrations/20270102100000_public_technician_profile_permissions.sql`.
+
+The draft:
+
+- Grants `anon` column-level SELECT on the exact `technician_services` fields used by the public profile query, including the filter/order dependencies `technician_id`, `is_active`, and `created_at`. The existing active-service RLS policy remains in place.
+- Replaces the unconditional `Portfolio is publicly readable` policy with a SELECT policy limited to rows whose owner is a technician profile and has at least one active service.
+- Grants `anon` column-level SELECT only on portfolio metadata fields required by the profile and the existing Storage policy's `storage_path` lookup.
+- Does not make the Storage bucket public and does not grant access to verification or account fields.
+
+### Required disposable-database tests before approval
+
+1. Apply the migration to a disposable database built from the same schema and policy state.
+2. Confirm anonymous service reads return active services and only the intended columns; inactive services remain hidden.
+3. Confirm anonymous portfolio reads return rows only for technician profiles with at least one active service.
+4. Confirm profiles with no active services and non-technician profiles return no public portfolio rows.
+5. Confirm authenticated technicians can still manage their own portfolio and cannot manage another technician's rows; admin behavior remains intact.
+6. Confirm anonymous portfolio metadata queries and signed Storage URL creation/object downloads work for eligible rows.
+7. Confirm portfolio objects for inactive/no-service/non-technician profiles are denied through Storage as well as SQL.
+8. Confirm profile/cover image reads continue to work and private verification objects remain inaccessible.
+9. Confirm anonymous access to all non-granted portfolio/service columns is denied.
+10. Run frontend typecheck, lint, production build, and role-based browser tests against the disposable environment.
+
+Status: draft only. The migration has not been applied to any database, has not been executed in a disposable database, and is not approved for production. The existing Storage policy is expected to inherit the portfolio row restriction through its `EXISTS` query, but signed URL creation and object reads must be verified rather than assumed.
